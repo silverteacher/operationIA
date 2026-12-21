@@ -4,12 +4,14 @@ Activité web sur téléphone : profil IA, mission « retrouver le prompt » (bu
 
 ## Les deux interfaces
 
-- **Joueurs** : `https://silverteacher.github.io/operationIA/` (le QR code y mène). Bouton « QR » en haut à droite pour le montrer à un voisin.
+- **Joueurs** : `https://silverteacher.github.io/operationIA/` (le QR code y mène). Les téléphones affichent l'étape projetée : les joueurs ne peuvent rien lancer seuls. Un bouton « Rafraîchissez la page » est proposé si l'écran ne correspond pas à la projection.
 - **Animatrices** : `https://silverteacher.github.io/operationIA/admin.html`, protégée par mot de passe.
-  - Ouvrir les dossiers un par un (Accueil, Profil IA, Warm-up, Quiz) : les joueurs attendent le signal avant chaque étape.
-  - Vues à projeter : classement, profils de la salle, mur des prompts, QR plein écran. Le QR code reste affiché en permanence sur le côté.
-  - « Réinitialiser » : vide le classement et renvoie tous les joueurs à l'accueil (pour un nouveau groupe).
-  - « Mode projection » cache les boutons de pilotage (touche Échap pour revenir).
+  - Le **déroulé** (colonne de gauche) liste les 15 étapes ; « Suivant » / « Précédent » (ou les flèches du clavier, ou une télécommande de présentation) font avancer l'écran projeté et tous les téléphones.
+  - Étapes : accueil (QR), profil IA, warm-up, révélation du prompt, fiches **Usages** (CRAFT, circulaire → infographie, réunion → compte rendu), fiches **Outils** (NotebookLM, Assistant Transcripts, Vittascience), fiches **Cadre** (niveaux, règles, protocole sécurité), quiz, résultats.
+  - « Afficher aussi » : classement, profils, mur des prompts ou QR plein écran, sans changer l'étape des joueurs.
+  - « ↺ Réinitialiser » vide le classement et renvoie tous les joueurs à l'accueil (pour un nouveau groupe).
+  - « Mode projection » cache les commandes (touche Échap pour revenir).
+- Les fiches se modifient dans `content.js`.
 
 ## Base de données (Firebase Realtime Database)
 
