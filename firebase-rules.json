@@ -4,13 +4,12 @@
       ".write": "newData.child('k').val().beginsWith('VOTRE-MOT-DE-PASSE|') && newData.child('k').val() !== data.child('k').val()",
       "pub": { ".read": true }
     },
-    "agents": {
+    "r": {
       ".read": true,
       "$round": {
-        "$id": {
-          ".write": true,
-          ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 24"
-        }
+        "ans": { "$key": { "$dev": { ".write": true, ".validate": "newData.isString() && newData.val().length <= 80" } } },
+        "w": { "$key": { "$dev": { ".write": true, ".validate": "newData.child('best').isNumber() && newData.child('best').val() <= 106 && newData.child('prompt').isString() && newData.child('prompt').val().length <= 600" } } },
+        "n": { "$dev": { ".write": true, ".validate": "newData.isString() && newData.val().length <= 24" } }
       }
     }
   }
