@@ -8,7 +8,7 @@ Activité web sur téléphone : profil IA, mission « retrouver le prompt » (bu
 - **Animatrices** : `https://silverteacher.github.io/operationIA/admin.html`, protégée par mot de passe.
   - Ouvrir les dossiers un par un (Accueil, Profil IA, Warm-up, Quiz) : les joueurs attendent le signal avant chaque étape.
   - Vues à projeter : classement, profils de la salle, mur des prompts, QR plein écran. Le QR code reste affiché en permanence sur le côté.
-  - « Nouvelle session » : vide le classement et renvoie tous les joueurs à l'accueil (pour un nouveau groupe).
+  - « Réinitialiser » : vide le classement et renvoie tous les joueurs à l'accueil (pour un nouveau groupe).
   - « Mode projection » cache les boutons de pilotage (touche Échap pour revenir).
 
 ## Base de données (Firebase Realtime Database)
