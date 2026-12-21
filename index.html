@@ -119,6 +119,11 @@ label{font-weight:600;display:block;margin:12px 0 6px}
 .qbtn{width:auto;min-height:36px;padding:4px 10px;font-size:13px;background:var(--yel);color:#000}
 @media(max-width:800px){.screen .grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.cat{display:inline-block;font-family:"Special Elite",monospace;font-size:13px;padding:2px 10px;border-radius:3px;margin:0 0 8px;color:#fff;background:#111}
+.cat-usage{background:var(--red)}.cat-outil{background:#111}.cat-cadre{background:var(--yel);color:#000}
+.fiche h3{font-size:30px;margin:0 0 4px}.fiche .sub{font-family:"Special Elite",monospace;color:var(--red);margin:0 0 12px;font-size:15px}.fiche a{color:var(--red)}
+.refresh{text-align:center;color:#aaa;font-size:14px;margin:26px 0 0}
+.ghost2{width:auto;min-height:40px;padding:6px 12px;font-size:14px;background:transparent;border:2px solid #666;color:#eee;margin-left:4px}
 </style>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
@@ -128,38 +133,38 @@ label{font-weight:600;display:block;margin:12px 0 6px}
 <header class="top tw"><span>DOSSIER FR-007-IA · <b>TRÈS SECRET</b></span><span style="display:flex;gap:8px;align-items:center"><span id="agentTag"></span><button class="qbtn" id="qrBtn" aria-label="Afficher le QR code">QR</button></span></header>
 
 <main id="app">
-  <!-- 0. Accueil -->
-  <section id="s0" class="hero">
+  <!-- Inscription -->
+  <section id="vName" class="hero hidden">
     <span class="stamp">CLASSIFIÉ</span>
     <h1 style="margin-top:14px">Opération<br><span>IA</span> augmentée</h1>
     <p class="sub">Briefing de mission, agents de direction.</p>
     <div class="card">
-      <ol class="steps">
-        <li><em>1</em>Votre profil IA</li>
-        <li><em>2</em>Mission warm-up : retrouver le prompt</li>
-        <li><em>3</em>Quiz : le cadre d'usage de l'IA</li>
-        <li><em>4</em>Classement des agents</li>
-      </ol>
-      <label for="pseudo">Votre nom de code</label>
+      <label for="pseudo" style="margin-top:0">Votre nom de code</label>
       <input id="pseudo" maxlength="24" autocomplete="off" placeholder="Ex. Agent Phrygien">
       <p class="muted" style="margin:6px 0 0">Un pseudo suffit : il apparaîtra au classement projeté.</p>
       <div class="row"><button id="go0">Accepter la mission</button></div>
     </div>
   </section>
 
-  <!-- 1. Profil -->
-  <section id="s1" class="hidden">
-    <div class="bar"><i style="width:25%"></i></div>
+  <!-- Attente -->
+  <section id="vWait" class="hidden">
+    <div class="card" style="text-align:center;margin-top:30px">
+      <span class="stamp">EN ATTENTE</span>
+      <h2 id="waitT" style="font-size:34px;margin:16px 0 8px"></h2>
+      <p id="waitP" style="margin:0"></p>
+    </div>
+  </section>
+
+  <!-- Profil -->
+  <section id="vProfil" class="hidden">
     <h2 style="font-size:36px">Dossier 1 · Votre profil IA</h2>
     <p>Quelle image vous ressemble le plus face à l'intelligence artificielle ?</p>
     <div class="profiles" id="profiles"></div>
     <div class="card hidden" id="profileMsg" style="margin-top:14px"></div>
-    <div class="row"><button id="go1" disabled>Valider et passer à la mission</button></div>
   </section>
 
-  <!-- 2. Warm-up -->
-  <section id="s2" class="hidden">
-    <div class="bar"><i style="width:50%"></i></div>
+  <!-- Warm-up -->
+  <section id="vWarm" class="hidden">
     <h2 style="font-size:36px">Mission warm-up</h2>
     <p class="tw" style="margin:4px 0">Identifier la cible. Écrivez le prompt qui a pu produire cette image.</p>
     <div class="mystery"><img src="img/buste.jpg" alt="Image mystère : un buste sculpté sur fond noir"><span class="stamp">CIBLE</span></div>
@@ -171,31 +176,28 @@ label{font-weight:600;display:block;margin:12px 0 6px}
       <div class="row"><button id="sub2">Envoyer à l'analyse</button></div>
       <div id="res2" class="hidden" style="margin-top:16px"></div>
     </div>
-    <div class="row"><button id="reveal" class="sec hidden">Révéler le prompt d'origine</button></div>
-    <div id="revealBox" class="hidden"></div>
-    <div class="row"><button id="go2" class="hidden">Passer au quiz</button></div>
   </section>
 
-  <!-- 3. Quiz -->
-  <section id="s3" class="hidden">
-    <div class="bar"><i id="qbar" style="width:60%"></i></div>
-    <h2 style="font-size:36px">Dossier 3 · Le cadre d'usage</h2>
-    <div id="briefBox">
-      <p class="tw" style="margin:4px 0 12px">Briefing avant le quiz : faites glisser les fiches.</p>
-      <div class="brief" id="brief" tabindex="0" aria-label="Fiches de briefing"></div>
-      <div class="dots" id="dots"></div>
-      <div class="row"><button class="sec" id="bPrev">Précédent</button><button class="sec" id="bNext">Suivant</button></div>
-      <div class="row"><button id="bGo">Lancer le quiz</button></div>
-    </div>
-    <div id="quizBox" class="hidden">
-      <p class="tw" id="qcount" style="margin:4px 0 12px"></p>
-      <div class="card q" id="qbox"></div>
-    </div>
+  <!-- Révélation -->
+  <section id="vReveal" class="hidden">
+    <h2 style="font-size:36px">Cible identifiée</h2>
+    <div id="revealBox"></div>
   </section>
 
-  <!-- 4. Rapport -->
-  <section id="s4" class="hidden">
-    <div class="bar"><i style="width:100%"></i></div>
+  <!-- Fiche projetée -->
+  <section id="vFiche" class="hidden">
+    <article class="card fiche" id="fiche"></article>
+  </section>
+
+  <!-- Quiz -->
+  <section id="vQuiz" class="hidden">
+    <h2 style="font-size:36px">Quiz · le cadre d'usage</h2>
+    <p class="tw" id="qcount" style="margin:4px 0 12px"></p>
+    <div class="card q" id="qbox"></div>
+  </section>
+
+  <!-- Résultats -->
+  <section id="vRes" class="hidden">
     <span class="stamp">MISSION ACCOMPLIE</span>
     <h2 style="font-size:40px;margin:14px 0 10px">Rapport de l'agent</h2>
     <div class="card">
@@ -203,23 +205,16 @@ label{font-weight:600;display:block;margin:12px 0 6px}
       <p id="detail" style="margin:4px 0 0"></p>
       <p id="myRank" style="font-weight:800;font-size:18px;margin:10px 0 0"></p>
     </div>
-    <h3 style="font-size:28px;margin:22px 0 10px;color:var(--yel)">Classement en direct</h3>
+    <h3 style="font-size:28px;margin:22px 0 10px;color:var(--yel)">Classement</h3>
     <ol class="rank" id="rank4"></ol>
-    <p class="muted" id="rankNote" style="color:#bbb"></p>
     <h3 style="font-size:28px;margin:22px 0 10px;color:var(--yel)">Kit de l'agent</h3>
     <div class="kit" id="kit"></div>
-    <div class="row"><button class="sec" id="restart">Rejouer la mission prompt</button></div>
   </section>
+
+  <p class="refresh">Pas la même diapo qu'à l'écran ? <button id="reload" class="ghost2">Rafraîchissez la page</button></p>
+  <div class="row hidden" id="localNav"><button class="sec" id="localNext">Étape suivante (mode sans animatrice)</button></div>
 </main>
 
-<!-- Attente du signal de l'animateur -->
-<div id="wait" class="hidden" role="dialog" aria-modal="true" aria-labelledby="waitT">
-  <div class="card" style="max-width:420px;text-align:center">
-    <span class="stamp">EN ATTENTE</span>
-    <h2 id="waitT" style="font-size:32px;margin:14px 0 8px">Attendez le signal</h2>
-    <p style="margin:0">L'animateur va ouvrir le prochain dossier. Cet écran avancera tout seul.</p>
-  </div>
-</div>
 <div id="qrModal" class="hidden" role="dialog" aria-modal="true" aria-label="QR code de la mission">
   <div class="card" style="max-width:360px;text-align:center">
     <div id="qrBig"></div>
@@ -264,7 +259,6 @@ const CRIT=[
 ];
 const CATS=[['qui','Qui ?'],['quoi','Quoi ?'],['details','Détails ?'],['ou','Où ?'],['style','Style ?']];
 const KW=[['buste',/buste/],['phrygien',/phrygien/],['République',/republique/]]; // +6 si les 3
-const ORIG=[["Photographie","s1"]," d'un ",["buste","q1"]," en ",["plâtre peint","s3"]," de ",["Marianne","w1"],", allégorie de la ",["République","w1"]," française : une ",["jeune femme","w2"]," aux ",["cheveux bouclés","d7"],", coiffée d'un ",["bonnet","d2"]," ",["phrygien","d1"]," ",["rouge","d3"],", vêtue d'un ",["drapé","d4"]," ",["bleu","d5"]," orné d'une ",["frise grecque","d6"]," blanche, posée sur un ",["piédestal","o2"],". ",["Fond noir","o1"],", ",["éclairage","s2"]," de musée."];
 
 const SRC_CADRE='https://www.education.gouv.fr/cadre-ia';
 const SRC_TR='https://transcripts.numerique.gouv.fr';
@@ -281,69 +275,94 @@ const QUIZ=[
  {q:"Avant d'enregistrer un conseil pédagogique avec Transcripts, vous devez…",a:["Rien : l'outil est souverain","Informer les participants et recueillir leur accord","Prévenir uniquement le secrétaire de séance","Couper le micro des enseignants"],c:1,e:"Même avec un outil public, le RGPD s'applique : on informe les participants et on recueille leur consentement avant d'enregistrer.",src:SRC_TR},
  {q:"Dans quelle situation vaut-il mieux NE PAS utiliser Transcripts ?",a:["Une réunion d'équipe de direction sur le calendrier","Une réunion de rentrée avec les professeurs principaux","Un conseil de discipline, où se disent des informations sensibles sur un élève","Un webinaire de formation"],c:2,e:"On évite les situations sensibles (délibérations, données personnelles sensibles ou confidentielles), même avec un outil de l'État.",src:SRC_TR},
  {q:"Transcripts vous propose un compte rendu généré par IA. Vous…",a:["Le diffusez tel quel","Le relisez, le corrigez et le validez avant diffusion","Le jetez : l'IA se trompe toujours","Le faites relire par une autre IA"],c:1,e:"Le résumé IA est une aide à la rédaction, pas un compte rendu validé : noms propres et formulations peuvent être mal transcrits. Relecture humaine obligatoire.",src:SRC_TR}
+,
+ {q:"Vous voulez transformer une circulaire en infographie avec NotebookLM. Que pouvez-vous y déposer ?",a:["La circulaire, document public","Les bulletins des élèves concernés","Le compte rendu du dernier conseil de discipline","La liste des familles avec leurs adresses"],c:0,e:"NotebookLM est un outil grand public : on n'y dépose que des documents publiables, comme une circulaire ou un texte officiel. Jamais de données d'élèves ou de familles.",src:'https://www.education.gouv.fr/cadre-ia'}
 ];
 const QPTS=Math.round(100/QUIZ.length*100)/100; // total quiz = 100
 
-/* ---------- État ---------- */
-const KEY='opIA-v1';
-let S={id:null,round:null,name:'',step:0,brief:false,profil:null,best:0,tries:0,lastPrompt:'',bestPrompt:'',revealed:false,qi:0,qok:0,qans:[]};
+
+/* ---------- État du joueur ---------- */
+const KEY='opIA-v2';
+const fresh=()=>({round:null,name:'',profil:null,best:0,tries:0,lastPrompt:'',bestPrompt:'',qi:0,qok:0,qans:[]});
+let S=fresh();S.id=null;
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(!S.id)S.id='a'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};push()};
 const quizScore=()=>Math.round(S.qok*QPTS);
 const total=()=>S.best+quizScore();
+const quizDone=()=>S.qi>=QUIZ.length;
 
-/* ---------- Base partagée (classement) ---------- */
-// DB_URL vient de config.js : adresse d'une base Firebase Realtime Database (vide = pas de classement partagé)
+/* ---------- Base partagée : l'animatrice fixe l'étape (stage), les téléphones suivent ---------- */
 const DB=(window.OPIA_CONFIG&&String(window.OPIA_CONFIG.DB_URL||'').replace(/\/+$/,''))||'';
-let db=!!DB,others=[],pushT=null,writing=false,again=false,PUB={phase:db?0:9,round:'r1'},pending=null;
+const db=!!DB;
+let PUB={stage:'accueil',round:'r1'},others=[],pushT=null,writing=false,again=false,shown=null;
 function push(){clearTimeout(pushT);pushT=setTimeout(doPush,600)}
 async function doPush(){
   if(!db||!S.name||!S.round)return;
   if(writing){again=true;return}
   writing=true;
-  try{await fetch(DB+'/agents/'+S.round+'/'+S.id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:S.name.slice(0,24),profil:S.profil||'',prompt:S.best,quiz:quizScore(),total:total(),best:S.bestPrompt.slice(0,400),done:S.step>=4,t:Date.now()})})}catch(e){console.log('db write',e)}
+  try{await fetch(DB+'/agents/'+S.round+'/'+S.id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:S.name.slice(0,24),profil:S.profil||'',prompt:S.best,quiz:quizScore(),total:total(),best:S.bestPrompt.slice(0,400),tries:S.tries,done:quizDone(),t:Date.now()})})}catch(e){console.log('db write',e)}
   writing=false;if(again){again=false;doPush()}
 }
 async function pullState(){
-  try{const r=await fetch(DB+'/state/pub.json');const j=await r.json();if(j&&typeof j==='object'){PUB.phase=+j.phase||0;PUB.round=String(j.round||'r1')}}catch(e){console.log('state',e)}
-  if(S.round&&S.round!==PUB.round){ // nouvelle session lancée par l'animateur : on repart de zéro
-    const name=S.name;S={id:S.id,round:PUB.round,name,step:0,brief:false,profil:null,best:0,tries:0,lastPrompt:'',bestPrompt:'',revealed:false,qi:0,qok:0,qans:[]};
-    $('prompt').value='';$('res2').classList.add('hidden');$('revealBox').classList.add('hidden');pending=null;show(0);
+  try{const r=await fetch(DB+'/state/pub.json');const j=await r.json();if(j&&typeof j==='object'){PUB.stage=String(j.stage||'accueil');PUB.round=String(j.round||'r1')}}catch(e){console.log('state',e);return}
+  if(S.round&&S.round!==PUB.round){ // l'animatrice a tout réinitialisé : nouveau groupe
+    const old=S.name,id=S.id;S=fresh();S.id=id;$('pseudo').value=old;$('prompt').value='';$('res2').classList.add('hidden');shown=null;
   }
-  if(S.round!==PUB.round){S.round=PUB.round;push()}
-  if(pending!=null&&pending<=PUB.phase){const n=pending;pending=null;$('wait').classList.add('hidden');show(n)}
+  if(S.round!==PUB.round){S.round=PUB.round;save()}
+  if(PUB.stage==='resultats')await pull();
+  render();
 }
 async function pull(){
-  if(!db||!S.round)return;
   try{const r=await fetch(DB+'/agents/'+S.round+'.json');const j=(await r.json())||{};
-    others=Object.entries(j).map(([id,x])=>{x=x||{};return{id,name:String(x.name||'?'),profil:String(x.profil||''),total:+x.total||0,prompt:+x.prompt||0,quiz:+x.quiz||0,best:String(x.best||'')}});
-    renderRank()}catch(e){console.log('db read',e)}
+    others=Object.entries(j).map(([id,x])=>{x=x||{};return{id,name:String(x.name||'?'),total:+x.total||0}})}catch(e){console.log('db read',e)}
 }
-function listen(){if(!db)return;const tick=async()=>{await pullState();if(S.step===4)pull()};tick();setInterval(tick,3000)}
-// avance vers l'étape n si l'animateur l'a ouverte, sinon écran d'attente
-function go(n){if(n<=PUB.phase||n>=4){show(n)}else{pending=n;$('wait').classList.remove('hidden')}}
 
-/* ---------- Navigation ---------- */
-function show(n){S.step=n;for(let i=0;i<5;i++)$('s'+i).classList.toggle('hidden',i!==n);$('agentTag').textContent=S.name?'AGENT : '+S.name.toUpperCase():'';window.scrollTo(0,0);save();
-  if(n===1)renderProfiles();if(n===2)renderWarm();if(n===3)renderQ();if(n===4)renderReport()}
+/* ---------- Affichage selon l'étape ---------- */
+const VIEWS=['vName','vWait','vProfil','vWarm','vReveal','vFiche','vQuiz','vRes'];
+function view(stage){
+  if(!S.name)return 'vName';
+  if(stage==='profil')return 'vProfil';
+  if(stage==='warmup')return 'vWarm';
+  if(stage==='revelation')return 'vReveal';
+  if(stage.startsWith('f-'))return 'vFiche';
+  if(stage==='quiz')return quizDone()?'vWait':'vQuiz';
+  if(stage==='resultats')return 'vRes';
+  return 'vWait';
+}
+function render(force){
+  const st=PUB.stage,v=view(st),key=st+'|'+v+'|'+(S.name?1:0);
+  $('agentTag').textContent=S.name?'AGENT : '+S.name.toUpperCase():'';
+  if(key===shown&&!force){if(v==='vRes')renderReport();return}
+  shown=key;
+  VIEWS.forEach(x=>$(x).classList.toggle('hidden',x!==v));
+  if(v==='vWait'){
+    const done=st==='quiz';
+    $('waitT').textContent=done?'Quiz terminé':'Inscription validée';
+    $('waitP').textContent=done?`${S.qok} / ${QUIZ.length} bonnes réponses. Les résultats arrivent à l'écran.`:"La mission va commencer : regardez l'écran. Votre téléphone avancera tout seul.";
+  }
+  if(v==='vProfil')renderProfiles();
+  if(v==='vWarm')renderWarm();
+  if(v==='vReveal')renderReveal();
+  if(v==='vFiche')$('fiche').innerHTML=ficheHTML(st);
+  if(v==='vQuiz')renderQ();
+  if(v==='vRes')renderReport();
+  window.scrollTo(0,0);
+}
 
-/* 0 */
-$('pseudo').value=S.name;
-$('go0').addEventListener('click',()=>{const v=$('pseudo').value.trim();if(!v){$('pseudo').focus();$('pseudo').placeholder='Choisissez un nom de code';return}S.name=v;save();go(1)});
+/* Inscription */
+$('go0').addEventListener('click',()=>{const v=$('pseudo').value.trim();if(!v){$('pseudo').focus();$('pseudo').placeholder='Choisissez un nom de code';return}S.name=v;save();render(true)});
 $('pseudo').addEventListener('keydown',e=>{if(e.key==='Enter')$('go0').click()});
 
-/* 1 */
+/* Profil */
 function renderProfiles(){
   $('profiles').innerHTML=PROFILES.map(p=>`<button class="opt ${p.id==='lost'?'lost':''} ${S.profil===p.id?'sel':''}" data-p="${p.id}" aria-pressed="${S.profil===p.id}"><img src="${p.img}" alt=""><div><strong>${p.t}</strong><span>${p.d}</span></div></button>`).join('');
   const p=PROFILES.find(x=>x.id===S.profil);
-  $('profileMsg').classList.toggle('hidden',!p);if(p)$('profileMsg').innerHTML=`<strong>Profil enregistré : ${p.t}.</strong><br>${p.m}`;
-  $('go1').disabled=!p;
+  $('profileMsg').classList.toggle('hidden',!p);if(p)$('profileMsg').innerHTML=`<strong>Profil enregistré : ${p.t}.</strong><br>${p.m}<br><span class="muted">Regardez l'écran : la suite arrive.</span>`;
 }
 $('profiles').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.profil=b.dataset.p;save();renderProfiles()});
-$('go1').addEventListener('click',()=>go(2));
 
-/* 2 */
+/* Warm-up */
 const MAXT=3;
 function analyse(txt){
   const n=norm(txt),hit=new Set();let pts=0;
@@ -363,9 +382,6 @@ function renderWarm(){
   const left=MAXT-S.tries;
   $('tries').textContent=S.tries? (left>0?`Essai ${S.tries}/${MAXT} · meilleur score : ${S.best}/100. Améliorez votre prompt !`:`3 essais utilisés · meilleur score retenu : ${S.best}/100.`):`Vous avez ${MAXT} essais. Seul le meilleur compte.`;
   $('sub2').disabled=left<=0;
-  $('reveal').classList.toggle('hidden',S.tries===0||S.revealed);
-  $('go2').classList.toggle('hidden',!(S.revealed));
-  if(S.revealed)renderReveal();
   if(S.tries&&$('res2').classList.contains('hidden')&&S.lastPrompt)showResult(analyse(S.lastPrompt),false);
 }
 function showResult(a,anim){
@@ -389,38 +405,23 @@ $('sub2').addEventListener('click',()=>{
   if(a.pts>=S.best){S.best=a.pts;S.bestPrompt=txt}
   save();showResult(a,true);renderWarm();
 });
-function renderReveal(){
-  const a=analyse(S.bestPrompt||S.lastPrompt);
-  $('revealBox').classList.remove('hidden');
-  $('revealBox').innerHTML=`<div class="reveal"><p class="tw" style="margin:0 0 8px;color:var(--yel)">PROMPT D'ORIGINE · DÉCLASSIFIÉ</p>${ORIG.map(s=>typeof s==='string'?s:`<span class="${a.hit.has(s[1])?'hit':'miss'}">${s[0]}</span>`).join('')}
-  <p class="muted" style="color:#bbb;margin:10px 0 0"><span class="hit">vert</span> : trouvé par vous · <span class="miss">jaune</span> : à ne pas oublier la prochaine fois.</p></div>
-  <div class="card" style="margin-top:12px"><strong>À retenir</strong><p style="margin:6px 0 0">Les 3 mots-clés de la mission : <b>buste</b>, <b>phrygien</b>, <b>République</b>. Une IA ne « voit » pas ce que vous avez en tête : elle complète tout ce que vous ne précisez pas. Écrire un prompt, c'est donner des consignes à un collaborateur très rapide… mais sans contexte.</p></div>
-  <div class="card" style="margin-top:12px">${craftHTML()}</div>`;
-}
-$('reveal').addEventListener('click',()=>{S.revealed=true;save();renderWarm();$('revealBox').scrollIntoView({behavior:'smooth'})});
-$('go2').addEventListener('click',()=>go(3));
 
-/* 3 */
-let bIdx=0;
-function renderBrief(){
-  $('brief').innerHTML=BRIEF.map(h=>`<article>${h}</article>`).join('');
-  $('dots').innerHTML=BRIEF.map((_,i)=>`<i class="${i===bIdx?'on':''}"></i>`).join('');
+/* Révélation */
+function renderReveal(){
+  const mine=S.bestPrompt||S.lastPrompt,a=analyse(mine);
+  $('revealBox').innerHTML=`${mine?`<div class="card"><p style="margin:0 0 4px"><b>Votre meilleur prompt : ${S.best}/100</b></p><p style="margin:0;font-style:italic">« ${esc(mine)} »</p></div>`:''}
+  <div class="reveal"><p class="tw" style="margin:0 0 8px;color:var(--yel)">PROMPT D'ORIGINE · DÉCLASSIFIÉ</p>${ORIG.map(s=>typeof s==='string'?s:`<span class="${a.hit.has(s[1])?'hit':'miss'}">${s[0]}</span>`).join('')}
+  <p class="muted" style="color:#bbb;margin:10px 0 0"><span class="hit">vert</span> : trouvé par vous · <span class="miss">jaune</span> : à ne pas oublier la prochaine fois.</p></div>
+  <div class="card" style="margin-top:12px"><strong>À retenir</strong><p style="margin:6px 0 0">Les 3 mots-clés de la mission : <b>buste</b>, <b>phrygien</b>, <b>République</b>. Une IA ne « voit » pas ce que vous avez en tête : elle complète tout ce que vous ne précisez pas.</p></div>`;
 }
-function bGoto(i){bIdx=Math.max(0,Math.min(BRIEF.length-1,i));const a=$('brief').children[bIdx];if(a)$('brief').scrollTo({left:a.offsetLeft-$('brief').firstElementChild.offsetLeft,behavior:'smooth'});updDots()}
-function updDots(){[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===bIdx));$('bPrev').disabled=bIdx===0;$('bNext').disabled=bIdx===BRIEF.length-1}
-$('brief').addEventListener('scroll',()=>{const w=$('brief').clientWidth;const i=Math.round($('brief').scrollLeft/(w+12));if(i!==bIdx){bIdx=i;updDots()}});
-$('brief').addEventListener('keydown',e=>{if(e.key==='ArrowRight')bGoto(bIdx+1);if(e.key==='ArrowLeft')bGoto(bIdx-1)});
-$('bPrev').addEventListener('click',()=>bGoto(bIdx-1));$('bNext').addEventListener('click',()=>bGoto(bIdx+1));
-$('bGo').addEventListener('click',()=>{S.brief=true;save();renderQ();window.scrollTo(0,0)});
+
+/* Quiz (chacun avance à son rythme une fois le quiz ouvert par l'animatrice) */
 function renderQ(){
-  if(S.qi>=QUIZ.length){show(4);return}
-  $('briefBox').classList.toggle('hidden',!!S.brief);$('quizBox').classList.toggle('hidden',!S.brief);
-  if(!S.brief){if(!$('brief').firstChild)renderBrief();updDots();$('qbar').style.width='50%';return}
+  if(quizDone()){render(true);return}
   const q=QUIZ[S.qi],ans=S.qans[S.qi];
   $('qcount').textContent=`Question ${S.qi+1} / ${QUIZ.length} · ${quizScore()} pts`;
-  $('qbar').style.width=(50+50*S.qi/QUIZ.length)+'%';
   $('qbox').innerHTML=`<h3>${q.q}</h3><div class="answers">${q.a.map((t,i)=>`<button data-i="${i}" ${ans!=null?'disabled':''} class="${ans!=null?(i===q.c?'good':i===ans?'bad':''):''}">${t}</button>`).join('')}</div>
-  ${ans!=null?`<div class="expl"><strong>${ans===q.c?'Exact !':'Pas tout à fait.'}</strong> ${q.e}<br><a href="${q.src||SRC_CADRE}" target="_blank" rel="noopener">Source</a></div><div class="row"><button id="qnext">${S.qi+1<QUIZ.length?'Question suivante':'Voir mon rapport'}</button></div>`:''}`;
+  ${ans!=null?`<div class="expl"><strong>${ans===q.c?'Exact !':'Pas tout à fait.'}</strong> ${q.e}<br><a href="${q.src||SRC_CADRE}" target="_blank" rel="noopener">Source</a></div><div class="row"><button id="qnext">${S.qi+1<QUIZ.length?'Question suivante':'Terminer le quiz'}</button></div>`:''}`;
 }
 $('qbox').addEventListener('click',e=>{
   if(e.target.id==='qnext'){S.qi++;save();renderQ();window.scrollTo(0,0);return}
@@ -428,41 +429,37 @@ $('qbox').addEventListener('click',e=>{
   const i=+b.dataset.i;S.qans[S.qi]=i;if(i===QUIZ[S.qi].c)S.qok++;save();renderQ();
 });
 
-/* 4 */
+/* Résultats */
 const KIT=[['Fiche CRAFT','Contexte, Rôle, Action, Format, Ton : 5 codes pour un bon prompt.',''],
  ["Cadre d'usage de l'IA en éducation",'Le texte officiel du ministère.','https://www.education.gouv.fr/cadre-ia'],
+ ['NotebookLM','Synthétiser une circulaire, en faire une infographie (documents publiables uniquement).','https://notebooklm.google.com'],
  ['Assistant Transcripts','Transcrire une réunion et préparer le compte rendu.','https://transcripts.numerique.gouv.fr'],
  ['Ressources de la formation','Tutoriels, prompts CRAFT, rappels RGPD.','https://edurl.fr/padressources'],
- ["Votre mission d'ici vendredi",'Tester 1 usage de l\'IA dans votre établissement… dans le respect du cadre.','']];
+ ["Votre mission d'ici vendredi","Tester 1 usage de l'IA dans votre établissement… dans le respect du cadre.",'']];
 function renderReport(){
-  $('kit').innerHTML=KIT.map(([t,d,u])=>u?`<a href="${u}" target="_blank" rel="noopener"><strong>${t} ↗</strong><span>${d}</span></a>`:`<div><strong>${t}</strong><span>${d}</span></div>`).join('');
   $('total').textContent=total();
   const p=PROFILES.find(x=>x.id===S.profil);
   $('detail').textContent=`Mission prompt : ${S.best}/100 · Quiz : ${quizScore()}/100 (${S.qok}/${QUIZ.length} bonnes réponses)${p?' · Profil : '+p.t:''}`;
-  renderRank();
-}
-function sorted(){
-  const list=others.slice();
-  if(S.name&&!list.some(x=>x.id===S.id))list.push({id:S.id,name:S.name,total:total(),profil:S.profil});
-  return list.sort((a,b)=>b.total-a.total);
-}
-function renderRank(){
-  if(S.step!==4)return;
-  const l=sorted(),me=l.findIndex(x=>x.id===S.id);
+  const l=others.slice();if(!l.some(x=>x.id===S.id))l.push({id:S.id,name:S.name,total:total()});
+  l.sort((a,b)=>b.total-a.total);const me=l.findIndex(x=>x.id===S.id);
   $('myRank').textContent=db?`Votre rang : ${me+1}${me===0?'er':'e'} sur ${l.length} agents.`:'';
   $('rank4').innerHTML=l.slice(0,10).map((x,i)=>`<li class="${x.id===S.id?'me':''}"><em>${i+1}</em><span>${esc(x.name)}</span><b>${x.total|0}</b></li>`).join('');
-  $('rankNote').textContent=db?'Le classement se met à jour en direct.':"Classement collectif indisponible sur cet appareil : annoncez votre score à l'animateur.";
+  $('kit').innerHTML=KIT.map(([t,d,u])=>u?`<a href="${u}" target="_blank" rel="noopener"><strong>${t} ↗</strong><span>${d}</span></a>`:`<div><strong>${t}</strong><span>${d}</span></div>`).join('');
 }
-$('restart').addEventListener('click',()=>{S.tries=0;S.revealed=false;S.lastPrompt='';$('prompt').value='';$('res2').classList.add('hidden');$('revealBox').classList.add('hidden');show(2)});
 
-/* QR code de partage */
+/* QR de partage, rafraîchir */
 const APP_URL=location.origin+location.pathname.replace(/index\.html$/,'');
 $('qrBtn').addEventListener('click',()=>{const el=$('qrBig');if(window.qrcode&&!el.firstChild){const q=qrcode(0,'M');q.addData(APP_URL);q.make();el.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}$('qrTxt').textContent=APP_URL.replace(/^https?:\/\//,'');$('qrModal').classList.remove('hidden')});
 $('qrClose').addEventListener('click',()=>$('qrModal').classList.add('hidden'));
+$('reload').addEventListener('click',()=>location.reload());
 
 /* Démarrage */
-show(S.name?Math.min(S.step||0,4):0);
-listen();renderRank();
+$('pseudo').value=S.name||'';
+if(db){render(true);pullState();setInterval(pullState,2500)}
+else{ // sans base configurée : le joueur avance seul
+  $('localNav').classList.remove('hidden');let i=0;PUB.stage=SEQ[0].id;render(true);
+  $('localNext').addEventListener('click',()=>{i=Math.min(SEQ.length-1,i+1);PUB.stage=SEQ[i].id;render(true)});
+}
 }
 </script>
 </body>

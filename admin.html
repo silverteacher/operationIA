@@ -29,7 +29,7 @@ input{font:inherit;font-size:16px;padding:12px;border:2px solid var(--ink);borde
 /* poste */
 #app{padding:18px 3vw 30px;display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,22vw,340px);gap:2.5vw;align-items:start}
 header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-header h1{font-size:clamp(32px,4.4vw,64px)}
+header h1{font-size:clamp(28px,3.2vw,48px)}
 header h1 span{color:var(--red)}
 .stats{display:flex;gap:18px;flex-wrap:wrap;font-size:clamp(14px,1.3vw,20px)}
 .stats b{font-family:Anton,sans-serif;font-size:1.6em;color:var(--yel);font-weight:400;margin-right:4px}
@@ -56,7 +56,7 @@ aside.qr{position:sticky;top:16px;background:#fff;color:#000;border-radius:8px;p
 aside.qr #qr svg,#qrBig svg{display:block;width:100%;height:auto}
 aside.qr p{margin:8px 0 0;font-size:clamp(14px,1.3vw,20px);overflow-wrap:anywhere}
 aside.qr strong{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(20px,2vw,30px);display:block;margin-bottom:6px}
-#qrBig{max-width:min(58vh,90%);margin:0 auto;background:#fff;padding:2vh;border-radius:10px}
+#qrBig{max-width:min(46vh,80%);margin:0 auto;background:#fff;padding:2vh;border-radius:10px}
 .bigurl{text-align:center;font-size:clamp(20px,2.6vw,40px);color:var(--yel);margin-top:14px;overflow-wrap:anywhere}
 .confirm{display:inline-flex;gap:8px;align-items:center;background:#2a0000;border:2px solid var(--red);border-radius:6px;padding:6px 10px}
 .empty{color:var(--grey);font-size:18px}
@@ -81,6 +81,29 @@ aside.qr strong{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(20p
 body.proj .ctrl,body.proj .tabs .adm{display:none}
 @media(max-width:800px){#app{grid-template-columns:minmax(0,1fr)}aside.qr{position:static;max-width:320px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* déroulé */
+#app{grid-template-columns:clamp(220px,18vw,280px) minmax(0,1fr) clamp(190px,19vw,320px)}
+.deroule{position:sticky;top:16px;background:#000;border:2px solid #333;border-radius:8px;padding:10px;max-height:calc(100vh - 32px);overflow:auto}
+.deroule h2{font-size:22px;color:var(--yel);margin:2px 4px 8px}
+.deroule ol{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.deroule button{width:100%;text-align:left;min-height:38px;padding:6px 10px;font-size:14px;font-weight:600;border-width:0 0 0 6px;border-style:solid;border-color:#444;background:#1c1c1c}
+.deroule button small{display:block;font-family:"Special Elite",monospace;font-weight:400;font-size:11px;color:#aaa}
+.deroule button.c-usage{border-color:var(--red)}.deroule button.c-outil{border-color:#fff}.deroule button.c-cadre{border-color:var(--yel)}
+.deroule button.cur{background:var(--red);color:#fff}.deroule button.cur small{color:#fff}
+.nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.nav .big{min-height:52px;font-size:18px;padding:8px 22px}
+.nav .now{font-family:Anton,sans-serif;font-size:clamp(18px,1.8vw,28px);color:var(--yel)}
+.cat{display:inline-block;font-family:"Special Elite",monospace;font-size:13px;padding:2px 10px;border-radius:3px;margin:0 0 8px;color:#fff;background:#111}
+.cat-usage{background:var(--red)}.cat-outil{background:#111}.cat-cadre{background:var(--yel);color:#000}
+.bigstat{font-family:Anton,sans-serif;font-size:clamp(40px,6vw,96px);color:var(--yel);line-height:1}
+.bigstat small{font-family:Archivo,sans-serif;font-size:.3em;color:var(--paper);margin-left:10px}
+.mys{display:block;max-height:62vh;max-width:100%;border-radius:8px;margin:0 auto}
+.orig{background:#000;border:2px solid #333;border-radius:8px;padding:18px 22px;font-size:clamp(18px,1.8vw,30px);line-height:1.6}
+.orig .kw{background:var(--yel);color:#000;padding:0 4px;border-radius:3px}
+.orig .w{border-bottom:3px solid var(--red)}
+body.proj #app{grid-template-columns:minmax(0,1fr) clamp(190px,19vw,320px)}
+body.proj .deroule{display:none}
+@media(max-width:1000px){#app{grid-template-columns:minmax(0,1fr)}.deroule{position:static;max-height:none}}
 </style>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
@@ -103,24 +126,21 @@ body.proj .ctrl,body.proj .tabs .adm{display:none}
 <section id="app" class="hidden">
   <header>
     <h1>Opération IA · <span>poste de commandement</span></h1>
-    <div class="stats tw"><span><b id="nAg">0</b>agents</span><span><b id="nDone">0</b>missions terminées</span><span><b id="avgP">–</b>score prompt moyen</span></div>
+    <div class="stats tw"><span><b id="nAg">0</b>agents</span><span><b id="nPr">0</b>prompts</span><span><b id="nDone">0</b>quiz terminés</span></div>
   </header>
 
   <div class="ctrl" aria-label="Pilotage">
-    <span class="lab">Dossier ouvert aux joueurs :</span>
-    <span id="phases"></span>
+    <div class="nav"><button class="big" id="prev">◀ Précédent</button><button class="big on" id="next">Suivant ▶</button><span class="now" id="now"></span></div>
     <span class="sp"></span>
     <span id="resetBox"><button id="reset">↺ Réinitialiser</button></span>
     <button id="proj" class="yel">Mode projection</button>
   </div>
 
+  <nav class="deroule" aria-label="Déroulé de la séance"><h2>Déroulé</h2><ol id="seq"></ol></nav>
+
   <main>
     <div class="tabs" id="tabs"></div>
-    <section class="view" id="v-rank"><h2>Classement des agents</h2><ol class="rank" id="rank"></ol></section>
-    <section class="view hidden" id="v-prof"><h2>Profils IA de la salle</h2><div class="pbars" id="pbars"></div></section>
-    <section class="view hidden" id="v-wall"><h2>Mur des prompts</h2><div class="wall" id="wall"></div></section>
-    <section class="view hidden" id="v-fiches"><div class="fnav"><button id="fPrev">◀ Précédente</button><button id="fNext">Suivante ▶</button><span id="fNum"></span></div><article class="fiche" id="fiche"></article></section>
-    <section class="view hidden" id="v-qr"><h2>Rejoignez la mission</h2><div id="qrBig"></div><p class="bigurl tw" id="bigUrl"></p></section>
+    <section class="view" id="stage"></section>
   </main>
 
   <aside class="qr" id="qrSide"><strong>Rejoignez la mission</strong><div id="qr"></div><p class="tw" id="qrUrl"></p></aside>
@@ -132,14 +152,14 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DB=(window.OPIA_CONFIG&&String(window.OPIA_CONFIG.DB_URL||'').replace(/\/+$/,''))||'';
 const PLAYER_URL=location.origin+location.pathname.replace(/admin\.html$/,'');
+const SHORT=PLAYER_URL.replace(/^https?:\/\//,'');
 const PROFILES=[['lost','Lost'],['voiture','La voiture autonome'],['chapeau','Le chapeau'],['couteau','Le couteau suisse'],['perroquet','Le perroquet']];
-const PHASES=['Accueil seulement','1 · Profil IA','2 · Warm-up','3 · Cadre + quiz'];
-const VIEWS=[['fiches','Fiches du diaporama'],['rank','Classement'],['prof','Profils'],['wall','Prompts'],['qr','QR plein écran']];
-let PW='',PUB={phase:0,round:'r1'},agents=[],view='rank';
+const PEEK=[['rank','Classement'],['prof','Profils'],['wall','Prompts'],['qr','QR plein écran']];
+let PW='',PUB={stage:'accueil',round:'r1'},agents=[],peek=null;
 try{PW=sessionStorage.getItem('opIA-pw')||''}catch(e){}
 
-/* ---- Accès : le mot de passe est vérifié par la base (règles Firebase), il n'est pas écrit dans cette page ---- */
-async function readPub(){const r=await fetch(DB+'/state/pub.json');const j=await r.json();if(j&&typeof j==='object')PUB={phase:+j.phase||0,round:String(j.round||'r1')};return PUB}
+/* ---- Accès : le mot de passe est vérifié par la base (règles Firebase), il n'est écrit nulle part ici ---- */
+async function readPub(){const r=await fetch(DB+'/state/pub.json');const j=await r.json();if(j&&typeof j==='object')PUB={stage:String(j.stage||'accueil'),round:String(j.round||'r1')};return PUB}
 async function writePub(pub){
   const r=await fetch(DB+'/state.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:PW+'|'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),pub})});
   if(!r.ok)throw new Error(r.status===401?'refus':'reseau');
@@ -154,48 +174,75 @@ $('loginForm').addEventListener('submit',e=>{e.preventDefault();$('err').textCon
 if(!DB){$('err').textContent="Aucune base configurée dans config.js : le pilotage est indisponible."}
 
 /* ---- Poste ---- */
+function qr(el){if(!window.qrcode||!el)return;const q=qrcode(0,'M');q.addData(PLAYER_URL);q.make();el.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}
 function start(){
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
-  qr($('qr'));qr($('qrBig'));
-  const short=PLAYER_URL.replace(/^https?:\/\//,'');$('qrUrl').textContent=short;$('bigUrl').textContent=short;
-  renderCtrl();renderTabs();renderFiche();tick();setInterval(tick,3000);
+  qr($('qr'));$('qrUrl').textContent=SHORT;
+  renderAll();tick();setInterval(tick,3000);
 }
-function qr(el){if(!window.qrcode||!el)return;const q=qrcode(0,'M');q.addData(PLAYER_URL);q.make();el.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}
-function renderCtrl(){$('phases').innerHTML=PHASES.map((l,i)=>`<button data-ph="${i}" class="${PUB.phase===i?'on':''}" aria-pressed="${PUB.phase===i}">${l}</button>`).join(' ')}
-function renderTabs(){$('tabs').innerHTML=VIEWS.map(([k,l])=>`<button data-v="${k}" class="${view===k?'on':''}">${l}</button>`).join('');VIEWS.forEach(([k])=>$('v-'+k).classList.toggle('hidden',k!==view));$('qrSide').classList.toggle('hidden',view==='qr')}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;renderTabs()});
-$('phases').addEventListener('click',async e=>{const b=e.target.closest('[data-ph]');if(!b)return;try{await writePub({...PUB,phase:+b.dataset.ph});renderCtrl()}catch(err){alertBox('Échec : '+(err.message==='refus'?'mot de passe refusé':'réseau'))}});
-function alertBox(t){$('resetBox').innerHTML=`<span class="confirm">${esc(t)}</span>`;setTimeout(resetBtn,3000)}
+const idx=()=>Math.max(0,SEQ.findIndex(x=>x.id===PUB.stage));
+async function goStage(i){
+  i=Math.max(0,Math.min(SEQ.length-1,i));
+  try{await writePub({...PUB,stage:SEQ[i].id});peek=null;renderAll()}catch(err){flash('Échec : '+(err.message==='refus'?'mot de passe refusé':'réseau'))}
+}
+$('prev').addEventListener('click',()=>goStage(idx()-1));
+$('next').addEventListener('click',()=>goStage(idx()+1));
+$('seq').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)goStage(+b.dataset.i)});
+// flèches, Page précédente/suivante (télécommande de présentation)
+addEventListener('keydown',e=>{
+  if($('app').classList.contains('hidden')||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();goStage(idx()+1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();goStage(idx()-1)}
+  if(e.key==='Escape'&&document.body.classList.contains('proj'))toggleProj();
+});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;peek=peek===b.dataset.v?null:b.dataset.v;renderAll()});
+function flash(t){$('resetBox').innerHTML=`<span class="confirm">${esc(t)}</span>`;setTimeout(resetBtn,3000)}
 function resetBtn(){$('resetBox').innerHTML='<button id="reset">↺ Réinitialiser</button>'}
 $('resetBox').addEventListener('click',async e=>{
   if(e.target.id==='reset'){$('resetBox').innerHTML='<span class="confirm">Tout réinitialiser : classement vidé, joueurs renvoyés à l\'accueil ? <button id="resetYes" class="on">Oui</button><button id="resetNo">Annuler</button></span>';return}
   if(e.target.id==='resetNo'){resetBtn();return}
-  if(e.target.id==='resetYes'){try{await writePub({phase:0,round:'r'+Date.now().toString(36)});agents=[];render();renderCtrl();resetBtn()}catch(err){alertBox('Échec de la remise à zéro')}}
+  if(e.target.id==='resetYes'){try{await writePub({stage:'accueil',round:'r'+Date.now().toString(36)});agents=[];peek=null;renderAll();resetBtn()}catch(err){flash('Échec de la réinitialisation')}}
 });
-$('proj').addEventListener('click',()=>{const on=document.body.classList.toggle('proj');$('proj').textContent=on?'Quitter la projection':'Mode projection';if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})});
-// en projection, les boutons de pilotage sont cachés : touche Échap pour revenir
-addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('proj')){document.body.classList.remove('proj');$('proj').textContent='Mode projection'}});
+function toggleProj(){const on=document.body.classList.toggle('proj');$('proj').textContent=on?'Quitter la projection':'Mode projection';if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}
+$('proj').addEventListener('click',toggleProj);
 
 async function tick(){
-  try{await readPub();renderCtrl()}catch(e){}
   try{const r=await fetch(DB+'/agents/'+PUB.round+'.json');const j=(await r.json())||{};
     agents=Object.entries(j).map(([id,x])=>{x=x||{};return{id,name:String(x.name||'?'),profil:String(x.profil||''),total:+x.total||0,prompt:+x.prompt||0,quiz:+x.quiz||0,best:String(x.best||''),done:!!x.done}});
-    render()}catch(e){console.log(e)}
+    renderStats();if(['accueil','profil','warmup','revelation','quiz','resultats'].includes(PUB.stage)||peek)renderStage()}catch(e){console.log(e)}
 }
-const FICHES=()=>[window.craftHTML?craftHTML().replace('<strong style="font-family:Anton,sans-serif;font-weight:400;font-size:24px">Votre arsenal · protocole CRAFT</strong>','<h3>Votre arsenal · protocole CRAFT</h3>'):'',...(window.BRIEF||[])];
-let fIdx=0;
-function renderFiche(){const F=FICHES();fIdx=Math.max(0,Math.min(F.length-1,fIdx));$('fiche').innerHTML=F[fIdx]||'';$('fNum').textContent=`Fiche ${fIdx+1} / ${F.length}`;$('fPrev').disabled=fIdx===0;$('fNext').disabled=fIdx===F.length-1}
-$('fPrev').addEventListener('click',()=>{fIdx--;renderFiche()});$('fNext').addEventListener('click',()=>{fIdx++;renderFiche()});
-addEventListener('keydown',e=>{if(view!=='fiches'||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'||e.key==='PageDown'){fIdx++;renderFiche()}if(e.key==='ArrowLeft'||e.key==='PageUp'){fIdx--;renderFiche()}});
-function render(){
-  const l=agents.slice().sort((a,b)=>b.total-a.total);
-  $('nAg').textContent=l.length;$('nDone').textContent=l.filter(x=>x.done).length;
-  const wp=l.filter(x=>x.prompt>0);$('avgP').textContent=wp.length?Math.round(wp.reduce((s,x)=>s+x.prompt,0)/wp.length):'–';
-  $('rank').innerHTML=l.slice(0,15).map((x,i)=>`<li><em>${i+1}</em><span>${esc(x.name)}</span><small>prompt ${x.prompt} · quiz ${x.quiz}</small><b>${x.total}</b></li>`).join('')||'<li><span class="empty">En attente des premiers agents…</span></li>';
-  const counts=PROFILES.map(([k,t])=>[t,l.filter(x=>x.profil===k).length]),mx=Math.max(1,...counts.map(c=>c[1]));
-  $('pbars').innerHTML=counts.map(([t,c])=>`<div class="pbar"><span>${t}</span><div><i style="width:${c/mx*100}%"></i></div><span>${c}</span></div>`).join('');
-  const w=l.filter(x=>x.best).sort((a,b)=>b.prompt-a.prompt);
-  $('wall').innerHTML=w.map(x=>`<article><strong><span>${esc(x.name)}</span><b>${x.prompt}</b></strong>« ${esc(x.best)} »</article>`).join('')||'<p class="empty">Aucun prompt envoyé pour le moment.</p>';
+function renderAll(){
+  const i=idx(),cur=SEQ[i];
+  $('seq').innerHTML=SEQ.map((x,k)=>`<li><button data-i="${k}" class="c-${x.cat.toLowerCase()} ${k===i?'cur':''}" aria-current="${k===i}"><small>${k+1} · ${x.cat}</small>${esc(x.label)}</button></li>`).join('');
+  $('now').textContent=`${i+1}/${SEQ.length} · ${cur.label}`;
+  $('prev').disabled=i===0;$('next').disabled=i===SEQ.length-1;
+  $('tabs').innerHTML='<span class="tw" style="color:#aaa;align-self:center">Afficher aussi :</span> '+PEEK.map(([k,l])=>`<button data-v="${k}" class="${peek===k?'on':''}">${l}</button>`).join('');
+  renderStats();renderStage();
+}
+function renderStats(){
+  $('nAg').textContent=agents.length;$('nPr').textContent=agents.filter(x=>x.best).length;$('nDone').textContent=agents.filter(x=>x.done).length;
+}
+const sorted=()=>agents.slice().sort((a,b)=>b.total-a.total);
+const rankHTML=(n)=>`<ol class="rank">${sorted().slice(0,n).map((x,i)=>`<li><em>${i+1}</em><span>${esc(x.name)}</span><small>prompt ${x.prompt} · quiz ${x.quiz}</small><b>${x.total}</b></li>`).join('')||'<li><span class="empty">En attente des premiers agents…</span></li>'}</ol>`;
+function profHTML(){const counts=PROFILES.map(([k,t])=>[t,agents.filter(x=>x.profil===k).length]),mx=Math.max(1,...counts.map(c=>c[1]));
+  return `<div class="pbars">${counts.map(([t,c])=>`<div class="pbar"><span>${t}</span><div><i style="width:${c/mx*100}%"></i></div><span>${c}</span></div>`).join('')}</div>`}
+function wallHTML(n){const w=agents.filter(x=>x.best).sort((a,b)=>b.prompt-a.prompt).slice(0,n);
+  return `<div class="wall">${w.map(x=>`<article><strong><span>${esc(x.name)}</span><b>${x.prompt}</b></strong>« ${esc(x.best)} »</article>`).join('')||'<p class="empty">Aucun prompt envoyé pour le moment.</p>'}</div>`}
+const KEYW=new Set(['q1','d1','w1']);
+function renderStage(){
+  const st=PUB.stage,el=$('stage');let h='';
+  $('qrSide').classList.toggle('hidden',peek==='qr'||(!peek&&st==='accueil'));
+  if(peek==='rank')h=`<h2>Classement des agents</h2>${rankHTML(15)}`;
+  else if(peek==='prof')h=`<h2>Profils IA de la salle</h2>${profHTML()}`;
+  else if(peek==='wall')h=`<h2>Mur des prompts</h2>${wallHTML(40)}`;
+  else if(peek==='qr'||st==='accueil')h=`<h2>Rejoignez la mission</h2><div id="qrBig"></div><p class="bigurl tw">${SHORT}</p><p class="bigstat" style="text-align:center;margin-top:10px">${agents.length}<small>agents inscrits</small></p>`;
+  else if(st==='profil')h=`<h2>Profils IA de la salle</h2>${profHTML()}`;
+  else if(st==='warmup')h=`<h2>Mission warm-up · identifier la cible</h2><img class="mys" src="img/buste.jpg" alt="Image mystère"><p class="bigstat" style="text-align:center;margin-top:12px">${agents.filter(x=>x.best).length}<small>prompts envoyés sur ${agents.length}</small></p>`;
+  else if(st==='revelation')h=`<h2>Prompt d'origine · déclassifié</h2><div class="orig">${ORIG.map(s=>typeof s==='string'?esc(s):`<span class="${KEYW.has(s[1])?'kw':'w'}">${esc(s[0])}</span>`).join('')}</div><h2 style="margin-top:22px">Meilleurs prompts de la salle</h2>${wallHTML(6)}`;
+  else if(st.startsWith('f-'))h=`<article class="fiche">${ficheHTML(st)}</article>`;
+  else if(st==='quiz')h=`<h2>Quiz · le cadre d'usage</h2><p class="bigstat">${agents.filter(x=>x.done).length}<small>agents ont terminé sur ${agents.length}</small></p><h2 style="margin-top:20px">Classement provisoire</h2>${rankHTML(10)}`;
+  else if(st==='resultats')h=`<h2>Classement final des agents</h2>${rankHTML(15)}`;
+  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;if($('qrBig'))qr($('qrBig'))}
 }
 
 if(PW&&DB)login(PW);
