@@ -60,12 +60,31 @@ aside.qr strong{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(20p
 .bigurl{text-align:center;font-size:clamp(20px,2.6vw,40px);color:var(--yel);margin-top:14px;overflow-wrap:anywhere}
 .confirm{display:inline-flex;gap:8px;align-items:center;background:#2a0000;border:2px solid var(--red);border-radius:6px;padding:6px 10px}
 .empty{color:var(--grey);font-size:18px}
+/* fiches du diaporama */
+.fiche{background:var(--paper);color:var(--ink);border-radius:8px;padding:20px 24px;max-width:760px;zoom:1.35;box-shadow:0 6px 0 #000}
+@media(min-width:1600px){.fiche{zoom:1.7}}
+.fiche h3{font-family:Anton,sans-serif;font-weight:400;font-size:34px;margin:0 0 4px;line-height:1.05}
+.fiche .sub{font-family:"Special Elite",monospace;color:var(--red);margin:0 0 12px;font-size:16px}
+.fiche .muted{color:#666;font-size:14px}.fiche a{color:var(--red)}
+.lvl{display:grid;grid-template-columns:auto minmax(0,1fr);border:2px solid var(--ink);margin-bottom:8px;background:#fff}
+.lvl>b{background:var(--red);color:#fff;font-family:Anton,sans-serif;font-weight:400;font-size:22px;padding:6px 12px;display:grid;place-items:center}
+.lvl div{padding:6px 10px;font-size:15px}.lvl strong{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:20px}.lvl strong em{font-style:normal;color:var(--red)}
+.rules{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.rules li{display:grid;grid-template-columns:48px minmax(0,1fr);background:#111;color:#fff;border-radius:3px;overflow:hidden}
+.rules li>b{background:var(--red);font-family:Anton,sans-serif;font-weight:400;font-size:20px;display:grid;place-items:center}
+.rules li div{padding:7px 10px;font-size:15px;line-height:1.35}.rules li strong{display:block;color:var(--yel);font-family:Anton,sans-serif;font-weight:400;font-size:17px}
+.craft{display:grid;gap:6px;margin-top:8px}.craft div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
+.craft b{width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;font-family:Anton,sans-serif;font-weight:400;font-size:22px;display:grid;place-items:center}
+.craft div:nth-child(even) b{background:#111}
+.ex{background:#fff;border-left:5px solid var(--red);padding:10px;margin-top:10px;font-size:14px}
+.fnav{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}.fnav span{color:var(--yel);font-family:"Special Elite",monospace;margin-left:6px}
 body.proj .ctrl,body.proj .tabs .adm{display:none}
 @media(max-width:800px){#app{grid-template-columns:minmax(0,1fr)}aside.qr{position:static;max-width:320px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
+<script src="content.js"></script>
 </head>
 <body>
 
@@ -91,7 +110,7 @@ body.proj .ctrl,body.proj .tabs .adm{display:none}
     <span class="lab">Dossier ouvert aux joueurs :</span>
     <span id="phases"></span>
     <span class="sp"></span>
-    <span id="resetBox"><button id="reset">Nouvelle session</button></span>
+    <span id="resetBox"><button id="reset">↺ Réinitialiser</button></span>
     <button id="proj" class="yel">Mode projection</button>
   </div>
 
@@ -100,6 +119,7 @@ body.proj .ctrl,body.proj .tabs .adm{display:none}
     <section class="view" id="v-rank"><h2>Classement des agents</h2><ol class="rank" id="rank"></ol></section>
     <section class="view hidden" id="v-prof"><h2>Profils IA de la salle</h2><div class="pbars" id="pbars"></div></section>
     <section class="view hidden" id="v-wall"><h2>Mur des prompts</h2><div class="wall" id="wall"></div></section>
+    <section class="view hidden" id="v-fiches"><div class="fnav"><button id="fPrev">◀ Précédente</button><button id="fNext">Suivante ▶</button><span id="fNum"></span></div><article class="fiche" id="fiche"></article></section>
     <section class="view hidden" id="v-qr"><h2>Rejoignez la mission</h2><div id="qrBig"></div><p class="bigurl tw" id="bigUrl"></p></section>
   </main>
 
@@ -114,7 +134,7 @@ const DB=(window.OPIA_CONFIG&&String(window.OPIA_CONFIG.DB_URL||'').replace(/\/+
 const PLAYER_URL=location.origin+location.pathname.replace(/admin\.html$/,'');
 const PROFILES=[['lost','Lost'],['voiture','La voiture autonome'],['chapeau','Le chapeau'],['couteau','Le couteau suisse'],['perroquet','Le perroquet']];
 const PHASES=['Accueil seulement','1 · Profil IA','2 · Warm-up','3 · Cadre + quiz'];
-const VIEWS=[['rank','Classement'],['prof','Profils'],['wall','Prompts'],['qr','QR plein écran']];
+const VIEWS=[['fiches','Fiches du diaporama'],['rank','Classement'],['prof','Profils'],['wall','Prompts'],['qr','QR plein écran']];
 let PW='',PUB={phase:0,round:'r1'},agents=[],view='rank';
 try{PW=sessionStorage.getItem('opIA-pw')||''}catch(e){}
 
@@ -138,7 +158,7 @@ function start(){
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
   qr($('qr'));qr($('qrBig'));
   const short=PLAYER_URL.replace(/^https?:\/\//,'');$('qrUrl').textContent=short;$('bigUrl').textContent=short;
-  renderCtrl();renderTabs();tick();setInterval(tick,3000);
+  renderCtrl();renderTabs();renderFiche();tick();setInterval(tick,3000);
 }
 function qr(el){if(!window.qrcode||!el)return;const q=qrcode(0,'M');q.addData(PLAYER_URL);q.make();el.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}
 function renderCtrl(){$('phases').innerHTML=PHASES.map((l,i)=>`<button data-ph="${i}" class="${PUB.phase===i?'on':''}" aria-pressed="${PUB.phase===i}">${l}</button>`).join(' ')}
@@ -146,9 +166,9 @@ function renderTabs(){$('tabs').innerHTML=VIEWS.map(([k,l])=>`<button data-v="${
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;renderTabs()});
 $('phases').addEventListener('click',async e=>{const b=e.target.closest('[data-ph]');if(!b)return;try{await writePub({...PUB,phase:+b.dataset.ph});renderCtrl()}catch(err){alertBox('Échec : '+(err.message==='refus'?'mot de passe refusé':'réseau'))}});
 function alertBox(t){$('resetBox').innerHTML=`<span class="confirm">${esc(t)}</span>`;setTimeout(resetBtn,3000)}
-function resetBtn(){$('resetBox').innerHTML='<button id="reset">Nouvelle session</button>'}
+function resetBtn(){$('resetBox').innerHTML='<button id="reset">↺ Réinitialiser</button>'}
 $('resetBox').addEventListener('click',async e=>{
-  if(e.target.id==='reset'){$('resetBox').innerHTML='<span class="confirm">Vider le classement et renvoyer tous les joueurs à l\'accueil ? <button id="resetYes" class="on">Oui</button><button id="resetNo">Annuler</button></span>';return}
+  if(e.target.id==='reset'){$('resetBox').innerHTML='<span class="confirm">Tout réinitialiser : classement vidé, joueurs renvoyés à l\'accueil ? <button id="resetYes" class="on">Oui</button><button id="resetNo">Annuler</button></span>';return}
   if(e.target.id==='resetNo'){resetBtn();return}
   if(e.target.id==='resetYes'){try{await writePub({phase:0,round:'r'+Date.now().toString(36)});agents=[];render();renderCtrl();resetBtn()}catch(err){alertBox('Échec de la remise à zéro')}}
 });
@@ -162,6 +182,11 @@ async function tick(){
     agents=Object.entries(j).map(([id,x])=>{x=x||{};return{id,name:String(x.name||'?'),profil:String(x.profil||''),total:+x.total||0,prompt:+x.prompt||0,quiz:+x.quiz||0,best:String(x.best||''),done:!!x.done}});
     render()}catch(e){console.log(e)}
 }
+const FICHES=()=>[window.craftHTML?craftHTML().replace('<strong style="font-family:Anton,sans-serif;font-weight:400;font-size:24px">Votre arsenal · protocole CRAFT</strong>','<h3>Votre arsenal · protocole CRAFT</h3>'):'',...(window.BRIEF||[])];
+let fIdx=0;
+function renderFiche(){const F=FICHES();fIdx=Math.max(0,Math.min(F.length-1,fIdx));$('fiche').innerHTML=F[fIdx]||'';$('fNum').textContent=`Fiche ${fIdx+1} / ${F.length}`;$('fPrev').disabled=fIdx===0;$('fNext').disabled=fIdx===F.length-1}
+$('fPrev').addEventListener('click',()=>{fIdx--;renderFiche()});$('fNext').addEventListener('click',()=>{fIdx++;renderFiche()});
+addEventListener('keydown',e=>{if(view!=='fiches'||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'||e.key==='PageDown'){fIdx++;renderFiche()}if(e.key==='ArrowLeft'||e.key==='PageUp'){fIdx--;renderFiche()}});
 function render(){
   const l=agents.slice().sort((a,b)=>b.total-a.total);
   $('nAg').textContent=l.length;$('nDone').textContent=l.filter(x=>x.done).length;
