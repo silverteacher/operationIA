@@ -113,7 +113,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const DB=(window.OPIA_CONFIG&&String(window.OPIA_CONFIG.DB_URL||'').replace(/\/+$/,''))||'';
 const PLAYER_URL=location.origin+location.pathname.replace(/admin\.html$/,'');
 const PROFILES=[['lost','Lost'],['voiture','La voiture autonome'],['chapeau','Le chapeau'],['couteau','Le couteau suisse'],['perroquet','Le perroquet']];
-const PHASES=['Accueil seulement','1 · Profil IA','2 · Warm-up','3 · Quiz'];
+const PHASES=['Accueil seulement','1 · Profil IA','2 · Warm-up','3 · Cadre + quiz'];
 const VIEWS=[['rank','Classement'],['prof','Profils'],['wall','Prompts'],['qr','QR plein écran']];
 let PW='',PUB={phase:0,round:'r1'},agents=[],view='rank';
 try{PW=sessionStorage.getItem('opIA-pw')||''}catch(e){}

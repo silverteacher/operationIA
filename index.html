@@ -94,6 +94,27 @@ label{font-weight:600;display:block;margin:12px 0 6px}
 .qr{display:flex;gap:20px;align-items:center;background:#fff;color:#000;padding:14px;border-radius:6px}
 .qr #qr{flex:none;width:clamp(120px,13vw,220px)}.qr #qr svg{display:block;width:100%;height:auto}
 .qr p{margin:0;font-size:clamp(15px,1.5vw,24px);overflow-wrap:anywhere}
+/* briefing & kit */
+.brief{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.brief::-webkit-scrollbar{display:none}
+.brief>article{flex:0 0 100%;scroll-snap-align:center;background:var(--paper);color:var(--ink);border-radius:6px;padding:18px;box-shadow:0 6px 0 #000}
+.brief h3{font-size:30px;margin:0 0 4px}
+.brief .sub{font-family:"Special Elite",monospace;color:var(--red);margin:0 0 12px;font-size:15px}
+.lvl{display:grid;grid-template-columns:auto minmax(0,1fr);border:2px solid var(--ink);margin-bottom:8px;background:#fff}
+.lvl>b{background:var(--red);color:#fff;font-family:Anton,sans-serif;font-weight:400;font-size:22px;padding:6px 10px;display:grid;place-items:center}
+.lvl div{padding:6px 10px;font-size:15px}.lvl strong{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:20px}
+.lvl strong em{font-style:normal;color:var(--red)}
+.rules{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.rules li{display:grid;grid-template-columns:44px minmax(0,1fr);background:#111;color:#fff;border-radius:3px;overflow:hidden}
+.rules li>b{background:var(--red);font-family:Anton,sans-serif;font-weight:400;font-size:20px;display:grid;place-items:center}
+.rules li div{padding:7px 10px;font-size:14px;line-height:1.35}.rules li strong{display:block;color:var(--yel);font-family:Anton,sans-serif;font-weight:400;font-size:17px;letter-spacing:.02em}
+.dots{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}.dots i{width:10px;height:10px;border-radius:50%;background:#555}.dots i.on{background:var(--yel)}
+.craft{display:grid;gap:6px;margin-top:8px}.craft div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
+.craft b{width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;font-family:Anton,sans-serif;font-weight:400;font-size:22px;display:grid;place-items:center}
+.craft div:nth-child(even) b{background:#111}
+.ex{background:#fff;border-left:5px solid var(--red);padding:10px;margin-top:10px;font-size:14px}
+.kit{display:grid;gap:8px}.kit a,.kit div{display:block;background:var(--paper);color:var(--ink);border-radius:6px;padding:12px 14px;text-decoration:none;border-left:6px solid var(--yel)}
+.kit strong{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:20px}.kit span{font-size:14px}
 #wait,#qrModal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:20px;z-index:10}#wait.hidden,#qrModal.hidden{display:none}#qrBig svg{display:block;width:100%;height:auto}
 .qbtn{width:auto;min-height:36px;padding:4px 10px;font-size:13px;background:var(--yel);color:#000}
 @media(max-width:800px){.screen .grid{grid-template-columns:minmax(0,1fr)}}
@@ -158,8 +179,17 @@ label{font-weight:600;display:block;margin:12px 0 6px}
   <section id="s3" class="hidden">
     <div class="bar"><i id="qbar" style="width:60%"></i></div>
     <h2 style="font-size:36px">Dossier 3 · Le cadre d'usage</h2>
-    <p class="tw" id="qcount" style="margin:4px 0 12px"></p>
-    <div class="card q" id="qbox"></div>
+    <div id="briefBox">
+      <p class="tw" style="margin:4px 0 12px">Briefing avant le quiz : faites glisser les fiches.</p>
+      <div class="brief" id="brief" tabindex="0" aria-label="Fiches de briefing"></div>
+      <div class="dots" id="dots"></div>
+      <div class="row"><button class="sec" id="bPrev">Précédent</button><button class="sec" id="bNext">Suivant</button></div>
+      <div class="row"><button id="bGo">Lancer le quiz</button></div>
+    </div>
+    <div id="quizBox" class="hidden">
+      <p class="tw" id="qcount" style="margin:4px 0 12px"></p>
+      <div class="card q" id="qbox"></div>
+    </div>
   </section>
 
   <!-- 4. Rapport -->
@@ -175,6 +205,8 @@ label{font-weight:600;display:block;margin:12px 0 6px}
     <h3 style="font-size:28px;margin:22px 0 10px;color:var(--yel)">Classement en direct</h3>
     <ol class="rank" id="rank4"></ol>
     <p class="muted" id="rankNote" style="color:#bbb"></p>
+    <h3 style="font-size:28px;margin:22px 0 10px;color:var(--yel)">Kit de l'agent</h3>
+    <div class="kit" id="kit"></div>
     <div class="row"><button class="sec" id="restart">Rejouer la mission prompt</button></div>
   </section>
 </main>
@@ -253,7 +285,7 @@ const QPTS=Math.round(100/QUIZ.length*100)/100; // total quiz = 100
 
 /* ---------- État ---------- */
 const KEY='opIA-v1';
-let S={id:null,round:null,name:'',step:0,profil:null,best:0,tries:0,lastPrompt:'',bestPrompt:'',revealed:false,qi:0,qok:0,qans:[]};
+let S={id:null,round:null,name:'',step:0,brief:false,profil:null,best:0,tries:0,lastPrompt:'',bestPrompt:'',revealed:false,qi:0,qok:0,qans:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(!S.id)S.id='a'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};push()};
@@ -275,7 +307,7 @@ async function doPush(){
 async function pullState(){
   try{const r=await fetch(DB+'/state/pub.json');const j=await r.json();if(j&&typeof j==='object'){PUB.phase=+j.phase||0;PUB.round=String(j.round||'r1')}}catch(e){console.log('state',e)}
   if(S.round&&S.round!==PUB.round){ // nouvelle session lancée par l'animateur : on repart de zéro
-    const name=S.name;S={id:S.id,round:PUB.round,name,step:0,profil:null,best:0,tries:0,lastPrompt:'',bestPrompt:'',revealed:false,qi:0,qok:0,qans:[]};
+    const name=S.name;S={id:S.id,round:PUB.round,name,step:0,brief:false,profil:null,best:0,tries:0,lastPrompt:'',bestPrompt:'',revealed:false,qi:0,qok:0,qans:[]};
     $('prompt').value='';$('res2').classList.add('hidden');$('revealBox').classList.add('hidden');pending=null;show(0);
   }
   if(S.round!==PUB.round){S.round=PUB.round;push()}
@@ -361,14 +393,58 @@ function renderReveal(){
   $('revealBox').classList.remove('hidden');
   $('revealBox').innerHTML=`<div class="reveal"><p class="tw" style="margin:0 0 8px;color:var(--yel)">PROMPT D'ORIGINE · DÉCLASSIFIÉ</p>${ORIG.map(s=>typeof s==='string'?s:`<span class="${a.hit.has(s[1])?'hit':'miss'}">${s[0]}</span>`).join('')}
   <p class="muted" style="color:#bbb;margin:10px 0 0"><span class="hit">vert</span> : trouvé par vous · <span class="miss">jaune</span> : à ne pas oublier la prochaine fois.</p></div>
-  <div class="card" style="margin-top:12px"><strong>À retenir</strong><p style="margin:6px 0 0">Les 3 mots-clés de la mission : <b>buste</b>, <b>phrygien</b>, <b>République</b>. Une IA ne « voit » pas ce que vous avez en tête : elle complète tout ce que vous ne précisez pas. Écrire un prompt, c'est donner des consignes à un collaborateur très rapide… mais sans contexte.</p></div>`;
+  <div class="card" style="margin-top:12px"><strong>À retenir</strong><p style="margin:6px 0 0">Les 3 mots-clés de la mission : <b>buste</b>, <b>phrygien</b>, <b>République</b>. Une IA ne « voit » pas ce que vous avez en tête : elle complète tout ce que vous ne précisez pas. Écrire un prompt, c'est donner des consignes à un collaborateur très rapide… mais sans contexte.</p></div>
+  <div class="card" style="margin-top:12px">${craftHTML()}</div>`;
 }
 $('reveal').addEventListener('click',()=>{S.revealed=true;save();renderWarm();$('revealBox').scrollIntoView({behavior:'smooth'})});
 $('go2').addEventListener('click',()=>go(3));
 
 /* 3 */
+const CRAFT=[['C','Contexte','le décor de la demande'],['R','Rôle','qui doit parler'],['A','Action','ce que doit faire l\'IA'],['F','Format','quelle forme de réponse'],['T','Ton','quel style, quel registre']];
+function craftHTML(){return `<strong style="font-family:Anton,sans-serif;font-weight:400;font-size:24px">Votre arsenal · protocole CRAFT</strong>
+  <p style="margin:2px 0 0;font-size:14px">Pour un texte (circulaire, compte rendu, message aux familles), 5 codes pour un bon prompt :</p>
+  <div class="craft">${CRAFT.map(([l,t,d])=>`<div><b>${l}</b><span><strong>${t}</strong> : ${d}</span></div>`).join('')}</div>
+  <div class="ex"><b>Exemple :</b> <em>Tu es chargé de communication d'un collège</em> (R). <em>Voici une circulaire sur les sorties scolaires</em> (C). <em>Résume-la en 5 points</em> (A) <em>sous forme de message aux familles</em> (F), <em>sur un ton clair et bienveillant</em> (T).</div>`}
+const BRIEF=[
+ `<h3>Cadre d'usage</h3><p class="sub">IA en éducation : qui a droit à quoi ?</p>
+  <div class="lvl"><b>01</b><div><strong>École · <em>sensibiliser</em></strong>Découvrir les bases de l'IA. Les élèves ne manipulent pas d'IA générative.</div></div>
+  <div class="lvl"><b>02</b><div><strong>Dès la 4e · <em>encadrer</em></strong>Usage en classe limité, encadré, expliqué et accompagné par l'enseignant.</div></div>
+  <div class="lvl"><b>03</b><div><strong>Lycée · <em>autonomiser</em></strong>Usage autonome, dans un cadre d'apprentissage défini explicitement par l'enseignant.</div></div>
+  <p class="muted" style="margin:8px 0 0">L'IA est autorisée si elle sert les apprentissages et respecte le cadre. Source : ministère, juin 2025.</p>`,
+ `<h3>Les règles du cadre</h3><p class="sub">6 consignes pour toute la communauté éducative</p><ul class="rules">
+  <li><b>01</b><div><strong>DONNÉES</strong>Dans une IA grand public : seulement des données publiables ou anonymisées.</div></li>
+  <li><b>02</b><div><strong>COMPTES</strong>Jamais de compte élève sur une IA grand public.</div></li>
+  <li><b>03</b><div><strong>TRANSPARENCE</strong>Signaler l'usage de l'IA dans toute prise de décision.</div></li>
+  <li><b>04</b><div><strong>ÉVALUATION</strong>IA sans autorisation ni travail personnel = fraude. Pas de détecteurs, peu fiables.</div></li>
+  <li><b>05</b><div><strong>ESPRIT CRITIQUE</strong>Vérifier les réponses, croiser les sources.</div></li>
+  <li><b>06</b><div><strong>SOBRIÉTÉ</strong>Une recherche web suffit ? On renonce à l'IA.</div></li></ul>`,
+ `<h3>Protocole sécurité</h3><p class="sub">RGPD : 4 règles non négociables pour l'agent</p><ul class="rules">
+  <li><b>01</b><div><strong>JAMAIS</strong>de données personnelles d'élèves.</div></li>
+  <li><b>02</b><div><strong>VÉRIFIER</strong>les sources et les faits (hallucinations).</div></li>
+  <li><b>03</b><div><strong>CITER</strong>l'usage de l'IA dans la communication.</div></li>
+  <li><b>04</b><div><strong>RESPECTER</strong>le droit d'auteur des contenus utilisés.</div></li></ul>`,
+ `<h3>Assistant Transcripts</h3><p class="sub">L'outil de l'État pour vos réunions</p>
+  <div class="lvl"><b>1</b><div><strong>Enregistrer</strong>Depuis l'ordinateur ou le téléphone, ou importer un fichier audio, <em>avec l'accord des participants</em>.</div></div>
+  <div class="lvl"><b>2</b><div><strong>Transcrire</strong>Texte horodaté, découpé par intervenant.</div></div>
+  <div class="lvl"><b>3</b><div><strong>Structurer</strong>Premier jet de compte rendu avec l'IA dans Docs.</div></div>
+  <div class="lvl"><b>4</b><div><strong>Relire et diffuser</strong>Noms propres et formulations à vérifier. Le compte rendu reste le vôtre.</div></div>
+  <p class="muted" style="margin:8px 0 0">À éviter : situations sensibles (conseil de discipline, données confidentielles). L'audio est supprimé au bout d'un mois. <a href="https://transcripts.numerique.gouv.fr" target="_blank" rel="noopener" style="color:var(--red)">transcripts.numerique.gouv.fr</a></p>`
+];
+let bIdx=0;
+function renderBrief(){
+  $('brief').innerHTML=BRIEF.map(h=>`<article>${h}</article>`).join('');
+  $('dots').innerHTML=BRIEF.map((_,i)=>`<i class="${i===bIdx?'on':''}"></i>`).join('');
+}
+function bGoto(i){bIdx=Math.max(0,Math.min(BRIEF.length-1,i));const a=$('brief').children[bIdx];if(a)$('brief').scrollTo({left:a.offsetLeft-$('brief').firstElementChild.offsetLeft,behavior:'smooth'});updDots()}
+function updDots(){[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===bIdx));$('bPrev').disabled=bIdx===0;$('bNext').disabled=bIdx===BRIEF.length-1}
+$('brief').addEventListener('scroll',()=>{const w=$('brief').clientWidth;const i=Math.round($('brief').scrollLeft/(w+12));if(i!==bIdx){bIdx=i;updDots()}});
+$('brief').addEventListener('keydown',e=>{if(e.key==='ArrowRight')bGoto(bIdx+1);if(e.key==='ArrowLeft')bGoto(bIdx-1)});
+$('bPrev').addEventListener('click',()=>bGoto(bIdx-1));$('bNext').addEventListener('click',()=>bGoto(bIdx+1));
+$('bGo').addEventListener('click',()=>{S.brief=true;save();renderQ();window.scrollTo(0,0)});
 function renderQ(){
   if(S.qi>=QUIZ.length){show(4);return}
+  $('briefBox').classList.toggle('hidden',!!S.brief);$('quizBox').classList.toggle('hidden',!S.brief);
+  if(!S.brief){if(!$('brief').firstChild)renderBrief();updDots();$('qbar').style.width='50%';return}
   const q=QUIZ[S.qi],ans=S.qans[S.qi];
   $('qcount').textContent=`Question ${S.qi+1} / ${QUIZ.length} · ${quizScore()} pts`;
   $('qbar').style.width=(50+50*S.qi/QUIZ.length)+'%';
@@ -382,7 +458,13 @@ $('qbox').addEventListener('click',e=>{
 });
 
 /* 4 */
+const KIT=[['Fiche CRAFT','Contexte, Rôle, Action, Format, Ton : 5 codes pour un bon prompt.',''],
+ ["Cadre d'usage de l'IA en éducation",'Le texte officiel du ministère.','https://www.education.gouv.fr/cadre-ia'],
+ ['Assistant Transcripts','Transcrire une réunion et préparer le compte rendu.','https://transcripts.numerique.gouv.fr'],
+ ['Ressources de la formation','Tutoriels, prompts CRAFT, rappels RGPD.','https://edurl.fr/padressources'],
+ ["Votre mission d'ici vendredi",'Tester 1 usage de l\'IA dans votre établissement… dans le respect du cadre.','']];
 function renderReport(){
+  $('kit').innerHTML=KIT.map(([t,d,u])=>u?`<a href="${u}" target="_blank" rel="noopener"><strong>${t} ↗</strong><span>${d}</span></a>`:`<div><strong>${t}</strong><span>${d}</span></div>`).join('');
   $('total').textContent=total();
   const p=PROFILES.find(x=>x.id===S.profil);
   $('detail').textContent=`Mission prompt : ${S.best}/100 · Quiz : ${quizScore()}/100 (${S.qok}/${QUIZ.length} bonnes réponses)${p?' · Profil : '+p.t:''}`;
