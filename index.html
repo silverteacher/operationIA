@@ -94,7 +94,8 @@ label{font-weight:600;display:block;margin:12px 0 6px}
 .qr{display:flex;gap:20px;align-items:center;background:#fff;color:#000;padding:14px;border-radius:6px}
 .qr #qr{flex:none;width:clamp(120px,13vw,220px)}.qr #qr svg{display:block;width:100%;height:auto}
 .qr p{margin:0;font-size:clamp(15px,1.5vw,24px);overflow-wrap:anywhere}
-.qrhome{display:flex;gap:14px;align-items:center;margin-top:14px}.qrhome #qr0{flex:none;width:110px}.qrhome #qr0 svg{display:block;width:100%;height:auto}
+#wait,#qrModal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:20px;z-index:10}#wait.hidden,#qrModal.hidden{display:none}#qrBig svg{display:block;width:100%;height:auto}
+.qbtn{width:auto;min-height:36px;padding:4px 10px;font-size:13px;background:var(--yel);color:#000}
 @media(max-width:800px){.screen .grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -102,7 +103,7 @@ label{font-weight:600;display:block;margin:12px 0 6px}
 <script src="qrcode.js"></script>
 </head>
 <body>
-<header class="top tw"><span>DOSSIER FR-007-IA · <b>TRÈS SECRET</b></span><span id="agentTag"></span></header>
+<header class="top tw"><span>DOSSIER FR-007-IA · <b>TRÈS SECRET</b></span><span style="display:flex;gap:8px;align-items:center"><span id="agentTag"></span><button class="qbtn" id="qrBtn" aria-label="Afficher le QR code">QR</button></span></header>
 
 <main id="app">
   <!-- 0. Accueil -->
@@ -122,7 +123,6 @@ label{font-weight:600;display:block;margin:12px 0 6px}
       <p class="muted" style="margin:6px 0 0">Un pseudo suffit : il apparaîtra au classement projeté.</p>
       <div class="row"><button id="go0">Accepter la mission</button></div>
     </div>
-    <p class="muted" style="color:#aaa;margin-top:18px">Animateur : <a href="#ecran" style="color:var(--yel)">ouvrir l'écran à projeter (QR code + classement)</a></p>
   </section>
 
   <!-- 1. Profil -->
@@ -179,25 +179,21 @@ label{font-weight:600;display:block;margin:12px 0 6px}
   </section>
 </main>
 
-<!-- Écran projeté (#ecran) -->
-<main id="screen" class="screen hidden">
-  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap">
-    <h1>Opération IA · <span style="color:var(--red)">classement des agents</span></h1>
-    <span class="tw" id="count" style="font-size:clamp(16px,1.6vw,26px);color:var(--yel)"></span>
+<!-- Attente du signal de l'animateur -->
+<div id="wait" class="hidden" role="dialog" aria-modal="true" aria-labelledby="waitT">
+  <div class="card" style="max-width:420px;text-align:center">
+    <span class="stamp">EN ATTENTE</span>
+    <h2 id="waitT" style="font-size:32px;margin:14px 0 8px">Attendez le signal</h2>
+    <p style="margin:0">L'animateur va ouvrir le prochain dossier. Cet écran avancera tout seul.</p>
   </div>
-  <div class="grid">
-    <div class="panel">
-      <div class="qr"><div id="qr"></div><p class="tw" id="qrUrl"></p></div>
-      <h2 style="margin-top:18px">Profils IA de la salle</h2>
-      <div class="pbars" id="pbars"></div>
-      <div class="best" id="best"></div>
-    </div>
-    <div class="panel">
-      <h2>Top 10</h2>
-      <ol class="rank" id="rankS"></ol>
-    </div>
+</div>
+<div id="qrModal" class="hidden" role="dialog" aria-modal="true" aria-label="QR code de la mission">
+  <div class="card" style="max-width:360px;text-align:center">
+    <div id="qrBig"></div>
+    <p class="tw" id="qrTxt" style="overflow-wrap:anywhere"></p>
+    <button id="qrClose" class="sec">Fermer</button>
   </div>
-</main>
+</div>
 
 <script>
 {
@@ -257,7 +253,7 @@ const QPTS=Math.round(100/QUIZ.length*100)/100; // total quiz = 100
 
 /* ---------- État ---------- */
 const KEY='opIA-v1';
-let S={id:null,name:'',step:0,profil:null,best:0,tries:0,lastPrompt:'',bestPrompt:'',revealed:false,qi:0,qok:0,qans:[]};
+let S={id:null,round:null,name:'',step:0,profil:null,best:0,tries:0,lastPrompt:'',bestPrompt:'',revealed:false,qi:0,qok:0,qans:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(!S.id)S.id='a'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};push()};
@@ -267,22 +263,33 @@ const total=()=>S.best+quizScore();
 /* ---------- Base partagée (classement) ---------- */
 // DB_URL vient de config.js : adresse d'une base Firebase Realtime Database (vide = pas de classement partagé)
 const DB=(window.OPIA_CONFIG&&String(window.OPIA_CONFIG.DB_URL||'').replace(/\/+$/,''))||'';
-let db=!!DB,others=[],pushT=null,writing=false,again=false;
+let db=!!DB,others=[],pushT=null,writing=false,again=false,PUB={phase:db?0:9,round:'r1'},pending=null;
 function push(){clearTimeout(pushT);pushT=setTimeout(doPush,600)}
 async function doPush(){
-  if(!db||!S.name)return;
+  if(!db||!S.name||!S.round)return;
   if(writing){again=true;return}
   writing=true;
-  try{await fetch(DB+'/agents/'+S.id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:S.name.slice(0,24),profil:S.profil||'',prompt:S.best,quiz:quizScore(),total:total(),best:S.bestPrompt.slice(0,400),done:S.step>=4,t:Date.now()})})}catch(e){console.log('db write',e)}
+  try{await fetch(DB+'/agents/'+S.round+'/'+S.id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:S.name.slice(0,24),profil:S.profil||'',prompt:S.best,quiz:quizScore(),total:total(),best:S.bestPrompt.slice(0,400),done:S.step>=4,t:Date.now()})})}catch(e){console.log('db write',e)}
   writing=false;if(again){again=false;doPush()}
 }
-async function pull(){
-  if(!db)return;
-  try{const r=await fetch(DB+'/agents.json');const j=(await r.json())||{};
-    others=Object.entries(j).map(([id,x])=>{x=x||{};return{id,name:String(x.name||'?'),profil:String(x.profil||''),total:+x.total||0,prompt:+x.prompt||0,quiz:+x.quiz||0,best:String(x.best||'')}});
-    renderRank();renderScreen()}catch(e){console.log('db read',e)}
+async function pullState(){
+  try{const r=await fetch(DB+'/state/pub.json');const j=await r.json();if(j&&typeof j==='object'){PUB.phase=+j.phase||0;PUB.round=String(j.round||'r1')}}catch(e){console.log('state',e)}
+  if(S.round&&S.round!==PUB.round){ // nouvelle session lancée par l'animateur : on repart de zéro
+    const name=S.name;S={id:S.id,round:PUB.round,name,step:0,profil:null,best:0,tries:0,lastPrompt:'',bestPrompt:'',revealed:false,qi:0,qok:0,qans:[]};
+    $('prompt').value='';$('res2').classList.add('hidden');$('revealBox').classList.add('hidden');pending=null;show(0);
+  }
+  if(S.round!==PUB.round){S.round=PUB.round;push()}
+  if(pending!=null&&pending<=PUB.phase){const n=pending;pending=null;$('wait').classList.add('hidden');show(n)}
 }
-function listen(){if(!db)return;pull();setInterval(()=>{if(location.hash==='#ecran'||S.step===4)pull()},4000)}
+async function pull(){
+  if(!db||!S.round)return;
+  try{const r=await fetch(DB+'/agents/'+S.round+'.json');const j=(await r.json())||{};
+    others=Object.entries(j).map(([id,x])=>{x=x||{};return{id,name:String(x.name||'?'),profil:String(x.profil||''),total:+x.total||0,prompt:+x.prompt||0,quiz:+x.quiz||0,best:String(x.best||'')}});
+    renderRank()}catch(e){console.log('db read',e)}
+}
+function listen(){if(!db)return;const tick=async()=>{await pullState();if(S.step===4)pull()};tick();setInterval(tick,3000)}
+// avance vers l'étape n si l'animateur l'a ouverte, sinon écran d'attente
+function go(n){if(n<=PUB.phase||n>=4){show(n)}else{pending=n;$('wait').classList.remove('hidden')}}
 
 /* ---------- Navigation ---------- */
 function show(n){S.step=n;for(let i=0;i<5;i++)$('s'+i).classList.toggle('hidden',i!==n);$('agentTag').textContent=S.name?'AGENT : '+S.name.toUpperCase():'';window.scrollTo(0,0);save();
@@ -290,7 +297,7 @@ function show(n){S.step=n;for(let i=0;i<5;i++)$('s'+i).classList.toggle('hidden'
 
 /* 0 */
 $('pseudo').value=S.name;
-$('go0').addEventListener('click',()=>{const v=$('pseudo').value.trim();if(!v){$('pseudo').focus();$('pseudo').placeholder='Choisissez un nom de code';return}S.name=v;show(1)});
+$('go0').addEventListener('click',()=>{const v=$('pseudo').value.trim();if(!v){$('pseudo').focus();$('pseudo').placeholder='Choisissez un nom de code';return}S.name=v;save();go(1)});
 $('pseudo').addEventListener('keydown',e=>{if(e.key==='Enter')$('go0').click()});
 
 /* 1 */
@@ -301,7 +308,7 @@ function renderProfiles(){
   $('go1').disabled=!p;
 }
 $('profiles').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.profil=b.dataset.p;save();renderProfiles()});
-$('go1').addEventListener('click',()=>show(2));
+$('go1').addEventListener('click',()=>go(2));
 
 /* 2 */
 const MAXT=3;
@@ -357,7 +364,7 @@ function renderReveal(){
   <div class="card" style="margin-top:12px"><strong>À retenir</strong><p style="margin:6px 0 0">Les 3 mots-clés de la mission : <b>buste</b>, <b>phrygien</b>, <b>République</b>. Une IA ne « voit » pas ce que vous avez en tête : elle complète tout ce que vous ne précisez pas. Écrire un prompt, c'est donner des consignes à un collaborateur très rapide… mais sans contexte.</p></div>`;
 }
 $('reveal').addEventListener('click',()=>{S.revealed=true;save();renderWarm();$('revealBox').scrollIntoView({behavior:'smooth'})});
-$('go2').addEventListener('click',()=>show(3));
+$('go2').addEventListener('click',()=>go(3));
 
 /* 3 */
 function renderQ(){
@@ -395,26 +402,14 @@ function renderRank(){
 }
 $('restart').addEventListener('click',()=>{S.tries=0;S.revealed=false;S.lastPrompt='';$('prompt').value='';$('res2').classList.add('hidden');$('revealBox').classList.add('hidden');show(2)});
 
-/* Écran projeté */
-function renderScreen(){
-  if(location.hash!=='#ecran')return;
-  const l=sorted().filter(x=>x.id!==S.id||others.some(o=>o.id===S.id));
-  $('count').textContent=db?`${l.length} agent${l.length>1?'s':''} connecté${l.length>1?'s':''}`:'Classement partagé non configuré (voir config.js)';
-  const counts=PROFILES.map(p=>[p,l.filter(x=>x.profil===p.id).length]),mx=Math.max(1,...counts.map(c=>c[1]));
-  $('pbars').innerHTML=counts.map(([p,c])=>`<div class="pbar"><span>${p.t}</span><div><i style="width:${c/mx*100}%"></i></div><span>${c}</span></div>`).join('');
-  $('rankS').innerHTML=l.slice(0,10).map((x,i)=>`<li><em>${i+1}</em><span>${esc(x.name)}</span><b>${x.total|0}</b></li>`).join('')||'<li><span>En attente des premiers agents…</span></li>';
-  const top=others.filter(x=>x.best).sort((a,b)=>b.prompt-a.prompt)[0];
-  $('best').innerHTML=top?`<strong>Meilleur prompt (${top.prompt}/100) · ${esc(top.name)}</strong><br>« ${esc(top.best)} »`:'<strong>Meilleur prompt</strong><br>Pas encore de proposition.';
-}
-const APP_URL=location.origin+location.pathname;
-function qrSvg(el){if(!window.qrcode||!el||el.firstChild)return;const q=qrcode(0,'M');q.addData(APP_URL);q.make();el.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}
-function route(){const scr=location.hash==='#ecran';$('screen').classList.toggle('hidden',!scr);$('app').classList.toggle('hidden',scr);document.querySelector('header.top').classList.toggle('hidden',scr);if(scr){renderScreen();qrSvg($('qr'));$('qrUrl').textContent='Rejoignez la mission : '+APP_URL.replace(/^https?:\/\//,'')}}
-addEventListener('hashchange',route);
+/* QR code de partage */
+const APP_URL=location.origin+location.pathname.replace(/index\.html$/,'');
+$('qrBtn').addEventListener('click',()=>{const el=$('qrBig');if(window.qrcode&&!el.firstChild){const q=qrcode(0,'M');q.addData(APP_URL);q.make();el.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}$('qrTxt').textContent=APP_URL.replace(/^https?:\/\//,'');$('qrModal').classList.remove('hidden')});
+$('qrClose').addEventListener('click',()=>$('qrModal').classList.add('hidden'));
 
 /* Démarrage */
-route();
 show(S.name?Math.min(S.step||0,4):0);
-listen();push();renderRank();renderScreen();
+listen();renderRank();
 }
 </script>
 </body>

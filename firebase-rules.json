@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "state": {
+      ".write": "newData.child('k').val().beginsWith('VOTRE-MOT-DE-PASSE|') && newData.child('k').val() !== data.child('k').val()",
+      "pub": { ".read": true }
+    },
+    "agents": {
+      ".read": true,
+      "$round": {
+        "$id": {
+          ".write": true,
+          ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 24"
+        }
+      }
+    }
+  }
+}
