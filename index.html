@@ -3,367 +3,433 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Opération IA – Mission chefs</title>
+<title>Opération IA · Communication augmentée</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#141414;--paper:#f4f1e8;--ink:#141414;--red:#d3202b;--yel:#ffd200;--grey:#6b6b6b;--ok:#1f7a3a}
+:root{--bg:#ece8dc;--paper:#fbf9f3;--ink:#141414;--red:#d3202b;--yel:#ffd200;--grey:#5f5f5f;--ok:#1f7a3a;--line:#d6d0c0}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.08;margin:0;letter-spacing:.01em}
 .tw{font-family:"Special Elite","Courier New",monospace}
-main{max-width:560px;margin:0 auto;padding:16px 16px 40px}
-header.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;background:#000;border-bottom:3px solid var(--yel);font-size:13px}
-header.top b{color:var(--yel)}
-.bar{height:6px;background:#333;border-radius:3px;overflow:hidden;margin:4px 0 18px}
-.bar i{display:block;height:100%;background:var(--red);transition:width .4s}
-.card{background:var(--paper);color:var(--ink);border-radius:6px;padding:18px;position:relative;box-shadow:0 6px 0 #000}
-.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font-family:Anton,sans-serif;font-size:20px;padding:2px 10px;transform:rotate(-6deg);border-radius:4px}
-.band{background:var(--yel);color:#000;font-family:"Special Elite",monospace;padding:10px 14px;text-align:center;font-size:15px;margin-top:16px}
-button,.btn{font:inherit;font-weight:800;min-height:48px;padding:10px 18px;border:0;border-radius:6px;background:var(--red);color:#fff;cursor:pointer;width:100%;font-size:17px}
-button.sec{background:#000;color:#fff}
+a{color:var(--red)}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:6px;min-height:44px;padding:8px 16px;background:var(--red);color:#fff}
+button.sec{background:#111}
 button.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
-button:disabled{opacity:.45;cursor:default}.answers button:disabled{opacity:1}.answers button:disabled:not(.good):not(.bad){opacity:.55}
-button:focus-visible,input:focus-visible,textarea:focus-visible,.opt:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-input,textarea{font:inherit;font-size:16px;width:100%;padding:12px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}
-textarea{min-height:130px;resize:vertical}
-label{font-weight:600;display:block;margin:12px 0 6px}
-.row{display:flex;gap:10px;margin-top:14px}
-.row>*{flex:1}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.hidden{display:none!important}
 .muted{color:var(--grey);font-size:14px}
-.hero h1{font-size:46px;color:var(--paper)}
-.hero h1 span{color:var(--red)}
-.hero .sub{font-family:"Special Elite",monospace;font-size:18px;margin:6px 0 16px}
-.steps{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
-.steps li{display:flex;gap:10px;align-items:center;background:#fff;border-left:5px solid var(--red);padding:8px 10px;font-weight:600}
-.steps li em{font-style:normal;font-family:Anton,sans-serif;color:var(--red);font-size:20px;width:22px}
-.profiles{display:grid;gap:10px;margin-top:14px}
-.opt{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;background:#fff;color:var(--ink);border:3px solid transparent;border-radius:8px;padding:8px;text-align:left;cursor:pointer;font-weight:400;min-height:auto;width:100%}
-.opt img{width:92px;height:72px;object-fit:contain;border-radius:4px}
-.opt.lost img{object-fit:cover}
-.opt strong{display:block;font-size:17px}
-.opt span{font-size:14px;line-height:1.35}
+
+/* En-tête */
+header.top{background:#111;color:#fff;display:flex;align-items:center;gap:14px;padding:8px 16px;border-bottom:4px solid var(--yel);position:sticky;top:0;z-index:20}
+header.top .ttl{font-family:Anton,sans-serif;font-size:20px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .ttl span{color:var(--yel)}
+header.top .live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#888;display:inline-block}
+.dot.on{background:#3ccf6e;box-shadow:0 0 0 3px rgba(60,207,110,.25)}
+header.top button{min-height:34px;padding:4px 12px;font-size:14px}
+
+/* Barre des étapes (animatrice) */
+nav#steps{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px 10px;scrollbar-width:thin;position:sticky;top:56px;z-index:19}
+nav#steps button{flex:0 0 auto;background:transparent;color:var(--ink);font-weight:600;font-size:13px;min-height:32px;padding:4px 10px;border-radius:16px;white-space:nowrap;border-bottom:3px solid transparent}
+nav#steps button.c-usage{border-bottom-color:var(--red)}nav#steps button.c-outil{border-bottom-color:#111}nav#steps button.c-cadre{border-bottom-color:var(--yel)}nav#steps button.c-quiz{border-bottom-color:#7a7a7a}
+nav#steps button.cur{background:#111;color:#fff}
+
+/* Scène : diapo à gauche, activité à droite */
+main#stage{flex:1;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);gap:22px;padding:20px 22px 90px;max-width:1700px;width:100%;margin:0 auto;align-items:start}
+main#stage.solo{grid-template-columns:minmax(0,1fr);max-width:1300px}
+.slide{background:#000;border-radius:6px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.12)}
+.slide img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#fff}
+.textslide{background:var(--paper);border-radius:6px;padding:clamp(20px,4vw,56px);min-height:min(52vw,560px);display:flex;flex-direction:column;justify-content:center;border-left:10px solid var(--red);box-shadow:0 8px 0 rgba(0,0,0,.08);position:relative;overflow:hidden}
+.textslide .k{font-family:"Special Elite",monospace;color:var(--red);font-size:clamp(14px,1.4vw,20px);margin:0 0 10px}
+.textslide h1{font-size:clamp(34px,5.4vw,84px);text-transform:uppercase}
+.textslide.small h1{font-size:clamp(24px,3vw,48px);text-transform:none;line-height:1.15}
+.textslide p.t{font-size:clamp(16px,1.6vw,24px);max-width:36em;margin:18px 0 0}
+.textslide .stampbig{position:absolute;right:24px;top:22px;border:4px solid var(--red);color:var(--red);font-family:Anton,sans-serif;font-size:clamp(14px,1.6vw,22px);padding:2px 12px;transform:rotate(8deg);border-radius:4px;opacity:.85}
+
+.panel{background:var(--paper);border-radius:10px;padding:18px 20px;box-shadow:0 6px 24px rgba(0,0,0,.08);border-top:5px solid var(--red)}
+.panel .kick{font-family:"Special Elite",monospace;color:var(--red);font-size:13px;margin:0 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.panel h2{font-size:28px;margin:0 0 10px}
+.panel h3{font-size:24px;margin:0 0 4px}
+.panel .sub{font-family:"Special Elite",monospace;color:var(--red);margin:0 0 12px;font-size:15px}
+.panel p{margin:0 0 10px}
+.row{display:flex;gap:8px;margin-top:10px}
+.row>input{flex:1}
+.msg{font-size:14px;margin:8px 0 0;min-height:1.2em}
+.msg.ok{color:var(--ok);font-weight:700}
+
+/* Nuage de mots */
+.cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 14px;min-height:170px;padding:12px 4px;line-height:1.1;text-align:center}
+.cloud span{font-family:Anton,sans-serif;display:inline-block;transition:font-size .4s}
+.cloud span sup{font-family:Archivo,sans-serif;font-size:.38em;color:var(--grey);margin-left:2px}
+.cloud .c0{color:#111}.cloud .c1{color:var(--red)}.cloud .c2{color:#8a6d00}.cloud .c3{color:#444}
+.cloud .empty{font-family:"Special Elite",monospace;color:var(--grey);font-size:15px}
+
+/* Barres */
+.bars{display:grid;gap:8px;margin:6px 0 4px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;font-size:15px}
+.bar .lab{font-weight:600}
+.bar .n{font-weight:800;font-variant-numeric:tabular-nums}
+.bar .track{grid-column:1/-1;height:12px;background:#e4dfd1;border-radius:6px;overflow:hidden}
+.bar .track i{display:block;height:100%;background:#111;transition:width .5s}
+.bar.good .track i{background:var(--ok)}.bar.good .lab{color:var(--ok)}
+.bar.mine .lab::after{content:" · votre réponse";font-weight:400;color:var(--grey)}
+
+/* Profils */
+.profiles{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;background:#fff;color:var(--ink);border:3px solid transparent;border-radius:8px;padding:6px;text-align:left;font-weight:400;min-height:auto;width:100%}
+.opt img{width:76px;height:60px;object-fit:contain;border-radius:4px}
+.opt strong{display:block;font-size:16px}
+.opt span{font-size:13px;line-height:1.3}
 .opt.sel{border-color:var(--red);background:#fff4f4}
-.mystery{position:relative;background:#000;border-radius:6px;overflow:hidden;margin:12px 0}
-.mystery img{display:block;width:100%;max-height:52vh;object-fit:contain}
-.mystery .stamp{position:absolute;top:12px;left:10px;background:rgba(0,0,0,.5)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.chip{border:2px dashed var(--grey);border-radius:20px;padding:3px 10px;font-size:14px;color:var(--grey);font-weight:600}
+.profbars .bar .lab{display:flex;align-items:center;gap:8px}
+.profbars .bar img{width:40px;height:30px;object-fit:contain}
+
+/* Warm-up */
+.mystery{background:#000;border-radius:6px;overflow:hidden;margin:0 0 10px}
+.mystery img{display:block;width:100%;max-height:34vh;object-fit:contain}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:2px dashed #999;border-radius:20px;padding:2px 10px;font-size:13px;color:var(--grey);font-weight:600}
 .chip.on{border:2px solid var(--ok);background:var(--ok);color:#fff}
 .score{display:flex;align-items:baseline;gap:8px}
-.score b{font-family:Anton,sans-serif;font-size:64px;color:var(--red);line-height:1}
-.meter{height:12px;background:#ddd;border-radius:6px;overflow:hidden;margin:6px 0 12px}
+.score b{font-family:Anton,sans-serif;font-size:56px;color:var(--red);line-height:1}
+.meter{height:10px;background:#ddd;border-radius:5px;overflow:hidden;margin:6px 0 10px}
 .meter i{display:block;height:100%;background:var(--red);transition:width .8s}
-.tips{margin:8px 0 0;padding-left:20px}
-.tips li{margin-bottom:6px}
-.reveal{background:#000;color:#fff;padding:14px;border-radius:6px;margin-top:12px;line-height:1.6}
-.reveal .hit{background:var(--ok);color:#fff;padding:0 3px;border-radius:3px}
-.reveal .miss{background:var(--yel);color:#000;padding:0 3px;border-radius:3px}
-.kw{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.kw span{background:#000;color:#fff;font-family:"Special Elite",monospace;padding:4px 10px;border-radius:4px;font-size:14px}
+.kw{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.kw span{background:#111;color:#fff;font-family:"Special Elite",monospace;padding:3px 9px;border-radius:4px;font-size:13px}
 .kw span.on{background:var(--ok)}
-.q h3{font-family:Archivo,sans-serif;font-weight:800;font-size:19px;line-height:1.3;margin:6px 0 12px}
-.answers{display:grid;gap:8px}
-.answers button{background:#fff;color:var(--ink);border:2px solid var(--ink);text-align:left;font-weight:600;font-size:16px}
-.answers button.good{background:var(--ok);border-color:var(--ok);color:#fff}
-.answers button.bad{background:var(--red);border-color:var(--red);color:#fff}
-.expl{margin-top:12px;padding:12px;border-left:5px solid var(--yel);background:#fff;font-size:15px}
-.expl a{color:var(--red)}
-.rank{list-style:none;padding:0;margin:0;display:grid;gap:6px}
-.rank li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;color:var(--ink);padding:8px 12px;border-radius:6px}
-.rank li.me{outline:3px solid var(--red)}
-.rank li em{font-style:normal;font-family:Anton,sans-serif;font-size:20px;color:var(--red)}
-.rank li b{font-family:Anton,sans-serif;font-size:22px}
-.rank li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.pbars{display:grid;gap:8px}
-.pbar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3ch;gap:10px;align-items:center;font-weight:600}
-.pbar div{background:#333;height:22px;border-radius:4px;overflow:hidden}
-.pbar div i{display:block;height:100%;background:var(--yel)}
-.hidden{display:none!important}
-/* écran projeté */
-.screen{max-width:none;padding:24px 3vw}
-.screen h1{font-size:clamp(36px,5vw,72px)}
-.screen .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:3vw;margin-top:20px}
-.screen .rank li{font-size:clamp(16px,1.6vw,26px)}
-.screen .rank li b{font-size:clamp(20px,2vw,34px)}
-.screen .pbar{font-size:clamp(15px,1.5vw,24px);color:var(--paper)}
-.screen .pbar div{height:clamp(22px,2.6vw,40px)}
-.panel h2{color:var(--yel);font-size:clamp(24px,2.6vw,40px);margin-bottom:12px}
-.best{background:var(--paper);color:var(--ink);padding:14px;border-radius:6px;margin-top:18px;font-size:clamp(15px,1.4vw,22px)}
+.tips{margin:6px 0 0;padding-left:20px}.tips li{margin-bottom:4px}
+.big{font-family:Anton,sans-serif;font-size:64px;line-height:1;color:var(--red)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 12px}
+.stats div{font-size:14px}.stats b{display:block;font-family:Anton,sans-serif;font-size:40px;font-weight:400;line-height:1.05}
+.wall{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wall li{background:#fff;border-left:5px solid var(--red);padding:8px 10px;font-size:14px}
+.wall li b{font-family:Anton,sans-serif;font-weight:400;font-size:18px;margin-right:6px}
+.wall li em{display:block;font-style:italic;color:#333;margin-top:2px}
+.orig{background:#111;color:#fff;padding:14px;border-radius:6px;line-height:1.7;font-size:16px}
+.orig .hit{background:var(--ok);padding:0 3px;border-radius:3px}
+.orig .miss,.orig .kwd{background:var(--yel);color:#000;padding:0 3px;border-radius:3px}
 
-.qr{display:flex;gap:20px;align-items:center;background:#fff;color:#000;padding:14px;border-radius:6px}
-.qr #qr{flex:none;width:clamp(120px,13vw,220px)}.qr #qr svg{display:block;width:100%;height:auto}
-.qr p{margin:0;font-size:clamp(15px,1.5vw,24px);overflow-wrap:anywhere}
-/* briefing & kit */
-.brief{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px}
-.brief::-webkit-scrollbar{display:none}
-.brief>article{flex:0 0 100%;scroll-snap-align:center;background:var(--paper);color:var(--ink);border-radius:6px;padding:18px;box-shadow:0 6px 0 #000}
-.brief h3{font-size:30px;margin:0 0 4px}
-.brief .sub{font-family:"Special Elite",monospace;color:var(--red);margin:0 0 12px;font-size:15px}
+/* Fiches */
 .lvl{display:grid;grid-template-columns:auto minmax(0,1fr);border:2px solid var(--ink);margin-bottom:8px;background:#fff}
-.lvl>b{background:var(--red);color:#fff;font-family:Anton,sans-serif;font-weight:400;font-size:22px;padding:6px 10px;display:grid;place-items:center}
-.lvl div{padding:6px 10px;font-size:15px}.lvl strong{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:20px}
-.lvl strong em{font-style:normal;color:var(--red)}
+.lvl>b{background:var(--red);color:#fff;font-family:Anton,sans-serif;font-weight:400;font-size:22px;padding:6px 12px;display:grid;place-items:center}
+.lvl div{padding:6px 10px;font-size:15px}.lvl strong{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:19px}.lvl strong em{font-style:normal;color:var(--red)}
 .rules{list-style:none;padding:0;margin:0;display:grid;gap:6px}
-.rules li{display:grid;grid-template-columns:44px minmax(0,1fr);background:#111;color:#fff;border-radius:3px;overflow:hidden}
+.rules li{display:grid;grid-template-columns:46px minmax(0,1fr);background:#111;color:#fff;border-radius:3px;overflow:hidden}
 .rules li>b{background:var(--red);font-family:Anton,sans-serif;font-weight:400;font-size:20px;display:grid;place-items:center}
 .rules li div{padding:7px 10px;font-size:14px;line-height:1.35}.rules li strong{display:block;color:var(--yel);font-family:Anton,sans-serif;font-weight:400;font-size:17px;letter-spacing:.02em}
-.dots{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}.dots i{width:10px;height:10px;border-radius:50%;background:#555}.dots i.on{background:var(--yel)}
 .craft{display:grid;gap:6px;margin-top:8px}.craft div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
 .craft b{width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;font-family:Anton,sans-serif;font-weight:400;font-size:22px;display:grid;place-items:center}
 .craft div:nth-child(even) b{background:#111}
 .ex{background:#fff;border-left:5px solid var(--red);padding:10px;margin-top:10px;font-size:14px}
-.kit{display:grid;gap:8px}.kit a,.kit div{display:block;background:var(--paper);color:var(--ink);border-radius:6px;padding:12px 14px;text-decoration:none;border-left:6px solid var(--yel)}
-.kit strong{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:20px}.kit span{font-size:14px}
-#wait,#qrModal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:20px;z-index:10}#wait.hidden,#qrModal.hidden{display:none}#qrBig svg{display:block;width:100%;height:auto}
-.qbtn{width:auto;min-height:36px;padding:4px 10px;font-size:13px;background:var(--yel);color:#000}
-@media(max-width:800px){.screen .grid{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .cat{display:inline-block;font-family:"Special Elite",monospace;font-size:13px;padding:2px 10px;border-radius:3px;margin:0 0 8px;color:#fff;background:#111}
 .cat-usage{background:var(--red)}.cat-outil{background:#111}.cat-cadre{background:var(--yel);color:#000}
-.fiche h3{font-size:30px;margin:0 0 4px}.fiche .sub{font-family:"Special Elite",monospace;color:var(--red);margin:0 0 12px;font-size:15px}.fiche a{color:var(--red)}
-.refresh{text-align:center;color:#aaa;font-size:14px;margin:26px 0 0}
-.ghost2{width:auto;min-height:40px;padding:6px 12px;font-size:14px;background:transparent;border:2px solid #666;color:#eee;margin-left:4px}
+
+/* Quiz */
+.answers{display:grid;gap:8px}
+.answers button{background:#fff;color:var(--ink);border:2px solid var(--ink);text-align:left;font-weight:600;min-height:50px}
+.answers button.sel{background:#111;color:#fff}
+.answers button:disabled{opacity:1;cursor:default}
+.expl{background:#fff;border-left:5px solid var(--ok);padding:10px;margin-top:12px;font-size:15px}
+.expl.bad{border-left-color:var(--red)}
+
+/* Podium */
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:8px;margin:8px 0 14px;text-align:center}
+.podium div{background:#111;color:#fff;border-radius:6px 6px 0 0;padding:8px 4px}
+.podium div b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:30px;color:var(--yel)}
+.podium div span{display:block;font-weight:800;word-break:break-word;font-size:15px}
+.podium div small{opacity:.8}
+.podium .p1{min-height:170px;background:var(--red)}.podium .p2{min-height:130px}.podium .p3{min-height:100px}
+ol.rank{margin:0;padding-left:26px}ol.rank li{padding:3px 0;border-bottom:1px dashed var(--line)}ol.rank li.me{font-weight:800;color:var(--red)}
+
+/* QR */
+.qrbox{background:#fff;padding:10px;border-radius:8px;display:inline-block}
+.qrbox svg{display:block;width:100%;height:auto}
+#qrmini{position:fixed;right:16px;bottom:72px;z-index:30;background:#fff;border-radius:10px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);width:150px;text-align:center;cursor:pointer;border:0;color:var(--ink);font-weight:600}
+#qrmini small{display:block;font-size:11px;line-height:1.2;margin-top:4px;word-break:break-all}
+#qrmini .x{position:absolute;top:-10px;right:-10px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;background:#111;color:#fff;font-size:14px;line-height:26px}
+#qrfull{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:grid;place-items:center;color:#fff;text-align:center;padding:20px}
+#qrfull .qrbox{width:min(72vh,86vw)}
+#qrfull h2{font-size:clamp(28px,4vw,56px);margin:0 0 14px;color:var(--yel)}
+#qrfull p{font-size:clamp(16px,2vw,26px);margin:12px 0 0;word-break:break-all}
+
+/* Barre du bas */
+#foot{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;display:flex;align-items:center;gap:8px;padding:8px 14px;z-index:25;flex-wrap:wrap}
+#foot .pos{font-family:"Special Elite",monospace;color:var(--yel);font-size:14px;margin:0 6px}
+#foot button{min-height:38px;padding:6px 14px;font-size:14px}
+#foot button.light{background:#fff;color:#111}
+#foot .sp{flex:1}
+#foot .refresh{font-size:13px}
+#foot .refresh a{color:var(--yel);font-weight:800}
+.confirm{background:var(--yel);color:#000;border-radius:6px;padding:4px 8px;display:flex;gap:6px;align-items:center;font-size:14px;font-weight:700}
+
+/* Connexion animatrice */
+#login{position:fixed;inset:0;background:rgba(17,17,17,.96);z-index:60;display:grid;place-items:center;padding:20px}
+#login form{background:var(--paper);border-radius:10px;padding:24px;max-width:380px;width:100%;border-top:6px solid var(--red)}
+#login h2{font-size:30px;margin:0 0 6px}
+
+/* Projection (plein écran) : on masque les éléments de pilotage */
+body.proj nav#steps{display:none}
+body.proj #foot{opacity:0;transition:opacity .2s}
+body.proj #foot:hover{opacity:1}
+
+/* Téléphone */
+@media (max-width:900px){
+  main#stage{grid-template-columns:minmax(0,1fr);padding:12px 12px 120px;gap:14px}
+  .textslide{min-height:0;padding:20px;border-left-width:6px}
+  .textslide .stampbig{display:none}
+  header.top .ttl{font-size:17px}
+  nav#steps{top:52px}
+  #qrmini{display:none}
+  .panel{padding:16px}
+}
+@media (max-width:900px){body:not(.anim) #foot{justify-content:center;text-align:center}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<script src="config.js"></script>
-<script src="qrcode.js"></script>
-<script src="content.js"></script>
 </head>
 <body>
-<header class="top tw"><span>DOSSIER FR-007-IA · <b>TRÈS SECRET</b></span><span style="display:flex;gap:8px;align-items:center"><span id="agentTag"></span><button class="qbtn" id="qrBtn" aria-label="Afficher le QR code">QR</button></span></header>
+<header class="top">
+  <div class="ttl">Opération IA · <span>Communication augmentée</span></div>
+  <div class="live"><span class="dot" id="dot"></span><span id="mode">Connexion…</span></div>
+  <button id="share" class="sec" type="button" aria-label="Afficher le QR code">QR</button>
+</header>
+<nav id="steps" class="hidden" aria-label="Étapes"></nav>
+<main id="stage" aria-live="polite"></main>
 
-<main id="app">
-  <!-- Inscription -->
-  <section id="vName" class="hero hidden">
-    <span class="stamp">CLASSIFIÉ</span>
-    <h1 style="margin-top:14px">Opération<br><span>IA</span> augmentée</h1>
-    <p class="sub">Briefing de mission, agents de direction.</p>
-    <div class="card">
-      <label for="pseudo" style="margin-top:0">Votre nom de code</label>
-      <input id="pseudo" maxlength="24" autocomplete="off" placeholder="Ex. Agent Phrygien">
-      <p class="muted" style="margin:6px 0 0">Un pseudo suffit : il apparaîtra au classement projeté.</p>
-      <div class="row"><button id="go0">Accepter la mission</button></div>
-    </div>
-  </section>
+<button id="qrmini" type="button" aria-label="Agrandir le QR code"><span class="qrbox" id="qrminic"></span><small id="qrminit"></small></button>
+<div id="qrfull" class="hidden" role="dialog" aria-label="QR code"><div><h2>Rejoignez la mission</h2><div class="qrbox" id="qrfullc"></div><p id="qrfullt"></p><p><button type="button" id="qrclose" class="ghost" style="color:#fff;border-color:#fff">Fermer</button></p></div></div>
 
-  <!-- Attente -->
-  <section id="vWait" class="hidden">
-    <div class="card" style="text-align:center;margin-top:30px">
-      <span class="stamp">EN ATTENTE</span>
-      <h2 id="waitT" style="font-size:34px;margin:16px 0 8px"></h2>
-      <p id="waitP" style="margin:0"></p>
-    </div>
-  </section>
+<div id="foot"></div>
 
-  <!-- Profil -->
-  <section id="vProfil" class="hidden">
-    <h2 style="font-size:36px">Dossier 1 · Votre profil IA</h2>
-    <p>Quelle image vous ressemble le plus face à l'intelligence artificielle ?</p>
-    <div class="profiles" id="profiles"></div>
-    <div class="card hidden" id="profileMsg" style="margin-top:14px"></div>
-  </section>
-
-  <!-- Warm-up -->
-  <section id="vWarm" class="hidden">
-    <h2 style="font-size:36px">Mission warm-up</h2>
-    <p class="tw" style="margin:4px 0">Identifier la cible. Écrivez le prompt qui a pu produire cette image.</p>
-    <div class="mystery"><img src="img/buste.jpg" alt="Image mystère : un buste sculpté sur fond noir"><span class="stamp">CIBLE</span></div>
-    <div class="card">
-      <label for="prompt" style="margin-top:0">Votre prompt</label>
-      <textarea id="prompt" maxlength="400" placeholder="Décrivez : qui ? quoi ? quels détails ? où ? quel style ?"></textarea>
-      <div class="chips" id="chips"></div>
-      <p class="muted" id="tries"></p>
-      <div class="row"><button id="sub2">Envoyer à l'analyse</button></div>
-      <div id="res2" class="hidden" style="margin-top:16px"></div>
-    </div>
-  </section>
-
-  <!-- Révélation -->
-  <section id="vReveal" class="hidden">
-    <h2 style="font-size:36px">Cible identifiée</h2>
-    <div id="revealBox"></div>
-  </section>
-
-  <!-- Fiche projetée -->
-  <section id="vFiche" class="hidden">
-    <article class="card fiche" id="fiche"></article>
-  </section>
-
-  <!-- Quiz -->
-  <section id="vQuiz" class="hidden">
-    <h2 style="font-size:36px">Quiz · le cadre d'usage</h2>
-    <p class="tw" id="qcount" style="margin:4px 0 12px"></p>
-    <div class="card q" id="qbox"></div>
-  </section>
-
-  <!-- Résultats -->
-  <section id="vRes" class="hidden">
-    <span class="stamp">MISSION ACCOMPLIE</span>
-    <h2 style="font-size:40px;margin:14px 0 10px">Rapport de l'agent</h2>
-    <div class="card">
-      <div class="score"><b id="total">0</b><span>/ 200 points</span></div>
-      <p id="detail" style="margin:4px 0 0"></p>
-      <p id="myRank" style="font-weight:800;font-size:18px;margin:10px 0 0"></p>
-    </div>
-    <h3 style="font-size:28px;margin:22px 0 10px;color:var(--yel)">Classement</h3>
-    <ol class="rank" id="rank4"></ol>
-    <h3 style="font-size:28px;margin:22px 0 10px;color:var(--yel)">Kit de l'agent</h3>
-    <div class="kit" id="kit"></div>
-  </section>
-
-  <p class="refresh">Pas la même diapo qu'à l'écran ? <button id="reload" class="ghost2">Rafraîchissez la page</button></p>
-  <div class="row hidden" id="localNav"><button class="sec" id="localNext">Étape suivante (mode sans animatrice)</button></div>
-</main>
-
-<div id="qrModal" class="hidden" role="dialog" aria-modal="true" aria-label="QR code de la mission">
-  <div class="card" style="max-width:360px;text-align:center">
-    <div id="qrBig"></div>
-    <p class="tw" id="qrTxt" style="overflow-wrap:anywhere"></p>
-    <button id="qrClose" class="sec">Fermer</button>
-  </div>
+<div id="login" class="hidden">
+  <form id="loginf">
+    <p class="tw" style="color:var(--red);margin:0">Accès réservé</p>
+    <h2>Poste de commandement</h2>
+    <p class="muted" style="margin:0 0 12px">Mot de passe des animatrices.</p>
+    <input id="pw" type="password" autocomplete="current-password" aria-label="Mot de passe" required>
+    <p class="msg" id="loginmsg"></p>
+    <button type="submit" style="width:100%">Entrer</button>
+  </form>
 </div>
 
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script src="data.js"></script>
 <script>
-{
+"use strict";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ');
-
-/* ---------- Données ---------- */
-const PROFILES=[
- {id:'lost',img:'img/lost.jpg',t:'Lost',d:"En référence à la série, vous vous sentez perdu(e) avec toutes ces innovations technologiques.",m:"Bonne nouvelle : cette mission est faite pour vous. Retrouver ses repères commence par manipuler, sans risque."},
- {id:'voiture',img:'img/voiture.jpg',t:'La voiture autonome',d:"Plutôt en faveur de ces évolutions, mais vigilant(e) sur la question du pilotage.",m:"Le cadre d'usage vous donne raison : l'humain garde la main, l'IA reste un outil."},
- {id:'chapeau',img:'img/chapeau.jpg',t:'Le chapeau',d:"Vous êtes ébahi(e) devant les avancées : cela vous semble magique.",m:"Le warm-up va lever un coin du voile : derrière la magie, il y a… un prompt bien écrit."},
- {id:'couteau',img:'img/couteau.jpg',t:'Le couteau suisse',d:"L'IA vous sert à tout et vous vous en servez tous les jours.",m:"Parfait. Le quiz vérifiera que vos usages quotidiens respectent bien le cadre."},
- {id:'perroquet',img:'img/perroquet.jpg',t:'Le perroquet',d:"Pour vous, l'IA n'est qu'un perroquet stochastique sans valeur ajoutée.",m:"Esprit critique bienvenu ! Gardez-le pour le quiz : vérifier, c'est la règle n°1."}
-];
-
-// Critères de score du prompt : cat = qui / quoi / details / ou / style
-const CRIT=[
- {id:'w1',cat:'qui',pts:15,re:/marianne|republique|allegorie/,tip:"Nommez le personnage : quel symbole national représente-t-elle ?"},
- {id:'w2',cat:'qui',pts:5,re:/femme|feminin/,tip:"Dites qui est représenté : un homme, une femme, un enfant ?"},
- {id:'q1',cat:'quoi',pts:10,re:/buste/,tip:"Quel type d'objet ? Ce n'est pas une personne réelle, ni une statue en pied…"},
- {id:'q2',cat:'quoi',pts:5,re:/sculpt|statue|platre|terre cuite|marbre|ceramique/,tip:"Précisez la matière : sculpture, plâtre, marbre ?"},
- {id:'d1',cat:'details',pts:12,re:/phrygien/,tip:"Que porte-t-elle sur la tête ? Ce bonnet a un nom précis."},
- {id:'d2',cat:'details',pts:3,re:/bonnet|coiffe|chapeau/,tip:"Décrivez la coiffe."},
- {id:'d3',cat:'details',pts:4,re:/rouge/,tip:"Donnez les couleurs : une IA ne les devine pas."},
- {id:'d4',cat:'details',pts:5,re:/drap|toge|etole|tissu|tunique|manteau|robe|voile|vetement|chale|habit/,tip:"Décrivez le vêtement qui couvre les épaules."},
- {id:'d5',cat:'details',pts:4,re:/bleu/,tip:"Quelle est la couleur du vêtement ?"},
- {id:'d6',cat:'details',pts:5,re:/frise|grecque|meandre|motif/,tip:"Regardez le bord du vêtement : quel motif y voyez-vous ?"},
- {id:'d7',cat:'details',pts:3,re:/cheveu|boucl|chevelure/,tip:"Un détail de plus : la chevelure."},
- {id:'o1',cat:'ou',pts:6,re:/noir|sombre|obscur/,tip:"Où ? Décrivez le fond, l'arrière-plan."},
- {id:'o2',cat:'ou',pts:4,re:/socle|piedestal|colonne|musee|exposition/,tip:"Sur quoi repose-t-elle ? Dans quel lieu ?"},
- {id:'s1',cat:'style',pts:6,re:/photo|realiste/,tip:"Quel style ? photo, peinture, dessin, rendu 3D… Précisez-le toujours."},
- {id:'s2',cat:'style',pts:4,re:/eclair|lumiere|clair.obscur|dramatique|projecteur|studio/,tip:"Pensez à la lumière : douce, dramatique, de studio ?"},
- {id:'s3',cat:'style',pts:3,re:/peint|polychrome/,tip:"La sculpture est-elle brute ou peinte ?"}
-];
-const CATS=[['qui','Qui ?'],['quoi','Quoi ?'],['details','Détails ?'],['ou','Où ?'],['style','Style ?']];
-const KW=[['buste',/buste/],['phrygien',/phrygien/],['République',/republique/]]; // +6 si les 3
-
-const SRC_CADRE='https://www.education.gouv.fr/cadre-ia';
-const SRC_TR='https://transcripts.numerique.gouv.fr';
-const QUIZ=[
- {q:"Selon le cadre d'usage du ministère, à partir de quand les élèves peuvent-ils utiliser une IA générative en classe, de façon encadrée par l'enseignant ?",a:["Dès le CP","À partir de la 6e","À partir de la 4e","Uniquement au lycée"],c:2,e:"À partir de la 4e : usage limité, encadré, expliqué et accompagné par l'enseignant. À l'école primaire, on sensibilise aux bases de l'IA sans manipuler d'IA générative."},
- {q:"Et au lycée ?",a:["Usage interdit sauf dérogation","Usage autonome, dans un cadre d'apprentissage défini explicitement par l'enseignant","Usage libre, sans aucune règle","Usage réservé aux devoirs à la maison"],c:1,e:"Au lycée, les élèves peuvent utiliser l'IA générative de façon autonome, dans un cadre explicitement défini par l'enseignant."},
- {q:"Un professeur demande à ses élèves de créer un compte personnel sur une IA grand public pour un exercice. C'est…",a:["Conforme, si les parents sont prévenus","Conforme à partir du lycée","Contraire au cadre : on ne demande jamais aux élèves de créer un compte sur une IA grand public","Conforme si l'outil est gratuit"],c:2,e:"Le cadre est clair : ne jamais demander aux élèves de créer un compte personnel sur un service d'IA grand public."},
- {q:"Quelles données peut-on saisir dans une IA grand public ?",a:["Le bulletin trimestriel d'un élève, pour gagner du temps","Le compte rendu d'un conseil de discipline","Uniquement des données publiables : textes officiels, ressources libres, données anonymisées","Tout, tant que le compte est professionnel"],c:2,e:"Les IA grand public ne garantissent pas la non-réutilisation des données. Dès que des données personnelles, confidentielles ou protégées sont en jeu, on y renonce."},
- {q:"Un enseignant soupçonne une copie rédigée par IA. Que recommande le cadre au sujet des logiciels de détection ?",a:["Les utiliser systématiquement","Les éviter : ils sont peu fiables","Les réserver aux examens","Les faire valider par le chef d'établissement"],c:1,e:"Le cadre déconseille les détecteurs de contenus générés par IA, jugés peu fiables. Il invite plutôt à mettre le raisonnement au premier plan dans l'évaluation."},
- {q:"Un élève rend un devoir fait par une IA générative, sans autorisation et sans travail personnel. Pour le cadre, c'est…",a:["Une fraude","Une bonne maîtrise des outils","Acceptable si la réponse est juste","Un simple oubli de citation"],c:0,e:"Utiliser une IA générative pour un devoir sans autorisation explicite et sans travail personnel constitue une fraude."},
- {q:"Vous utilisez une IA pour préparer une décision (répartition de services, note de synthèse…). Le cadre demande de…",a:["Ne rien dire, c'est un outil comme un autre","Signaler l'usage de l'IA et, si possible, l'outil utilisé","Demander l'accord du rectorat à chaque fois","Supprimer toute trace de la conversation"],c:1,e:"Transparence : toute utilisation de l'IA dans une prise de décision est signalée, avec l'usage qui en a été fait et, si possible, l'outil."},
- {q:"Une simple recherche web suffit pour trouver une date. Que dit le cadre ?",a:["Toujours préférer l'IA, plus rapide","Renoncer à l'IA quand une solution moins coûteuse pour l'environnement suffit","Poser la question à trois IA différentes","Ça n'a pas d'importance"],c:1,e:"Sobriété : on renonce à l'IA quand une solution moins coûteuse écologiquement, comme une recherche web, fait l'affaire."},
- {q:"« Assistant Transcripts », proposé aux agents publics par l'État (DINUM, La Suite numérique), sert à…",a:["Générer des images pour les affiches","Transcrire une réunion et préparer un premier jet de compte rendu","Corriger automatiquement les copies","Traduire les bulletins en plusieurs langues"],c:1,e:"Transcripts enregistre une réunion (ordinateur ou téléphone) ou importe un fichier audio, produit une transcription par intervenant, puis aide à rédiger un compte rendu dans Docs.",src:SRC_TR},
- {q:"Avant d'enregistrer un conseil pédagogique avec Transcripts, vous devez…",a:["Rien : l'outil est souverain","Informer les participants et recueillir leur accord","Prévenir uniquement le secrétaire de séance","Couper le micro des enseignants"],c:1,e:"Même avec un outil public, le RGPD s'applique : on informe les participants et on recueille leur consentement avant d'enregistrer.",src:SRC_TR},
- {q:"Dans quelle situation vaut-il mieux NE PAS utiliser Transcripts ?",a:["Une réunion d'équipe de direction sur le calendrier","Une réunion de rentrée avec les professeurs principaux","Un conseil de discipline, où se disent des informations sensibles sur un élève","Un webinaire de formation"],c:2,e:"On évite les situations sensibles (délibérations, données personnelles sensibles ou confidentielles), même avec un outil de l'État.",src:SRC_TR},
- {q:"Transcripts vous propose un compte rendu généré par IA. Vous…",a:["Le diffusez tel quel","Le relisez, le corrigez et le validez avant diffusion","Le jetez : l'IA se trompe toujours","Le faites relire par une autre IA"],c:1,e:"Le résumé IA est une aide à la rédaction, pas un compte rendu validé : noms propres et formulations peuvent être mal transcrits. Relecture humaine obligatoire.",src:SRC_TR}
-,
- {q:"Vous voulez transformer une circulaire en infographie avec NotebookLM. Que pouvez-vous y déposer ?",a:["La circulaire, document public","Les bulletins des élèves concernés","Le compte rendu du dernier conseil de discipline","La liste des familles avec leurs adresses"],c:0,e:"NotebookLM est un outil grand public : on n'y dépose que des documents publiables, comme une circulaire ou un texte officiel. Jamais de données d'élèves ou de familles.",src:'https://www.education.gouv.fr/cadre-ia'}
-];
-const QPTS=Math.round(100/QUIZ.length*100)/100; // total quiz = 100
-
-
-/* ---------- État du joueur ---------- */
-const KEY='opIA-v2';
-const fresh=()=>({round:null,name:'',profil:null,best:0,tries:0,lastPrompt:'',bestPrompt:'',qi:0,qok:0,qans:[]});
-let S=fresh();S.id=null;
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-if(!S.id)S.id='a'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};push()};
-const quizScore=()=>Math.round(S.qok*QPTS);
-const total=()=>S.best+quizScore();
-const quizDone=()=>S.qi>=QUIZ.length;
-
-/* ---------- Base partagée : l'animatrice fixe l'étape (stage), les téléphones suivent ---------- */
+const ANIM=new URLSearchParams(location.search).has('anim');
 const DB=(window.OPIA_CONFIG&&String(window.OPIA_CONFIG.DB_URL||'').replace(/\/+$/,''))||'';
-const db=!!DB;
-let PUB={stage:'accueil',round:'r1'},others=[],pushT=null,writing=false,again=false,shown=null;
-function push(){clearTimeout(pushT);pushT=setTimeout(doPush,600)}
-async function doPush(){
-  if(!db||!S.name||!S.round)return;
-  if(writing){again=true;return}
-  writing=true;
-  try{await fetch(DB+'/agents/'+S.round+'/'+S.id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:S.name.slice(0,24),profil:S.profil||'',prompt:S.best,quiz:quizScore(),total:total(),best:S.bestPrompt.slice(0,400),tries:S.tries,done:quizDone(),t:Date.now()})})}catch(e){console.log('db write',e)}
-  writing=false;if(again){again=false;doPush()}
+const APP_URL=location.origin+location.pathname.replace(/(index|admin)\.html$/,'');
+if(ANIM)document.body.classList.add('anim');
+
+/* ---------- Identité de l'appareil (anonyme) ---------- */
+let DEV;try{DEV=localStorage.getItem('opia3-dev')}catch(e){}
+if(!DEV){DEV='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);try{localStorage.setItem('opia3-dev',DEV)}catch(e){}}
+const LS={get(k,d){try{const v=localStorage.getItem('opia3-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('opia3-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- État partagé ---------- */
+let PUB={i:0,round:'r0',rev:{},v:{}};   // fixé par l'animatrice
+let R={};                                // /r/<round> : ans, w, n
+let live=false,pw='';
+const step=()=>STEPS[Math.max(0,Math.min(STEPS.length-1,PUB.i|0))];
+const keyOf=s=>s.id+((PUB.v&&PUB.v[s.id])?'~'+PUB.v[s.id]:'');
+const answers=s=>(R.ans&&R.ans[keyOf(s)])||{};
+const revealed=s=>!!(PUB.rev&&PUB.rev[keyOf(s)]);
+const myName=()=>(R.n&&R.n[DEV])||LS.get('name','');
+
+/* ---------- Base Firebase (API REST + flux en direct) ---------- */
+async function req(path,method,body){
+  if(!DB)return false;
+  try{const r=await fetch(DB+path+'.json',{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});return r.ok}catch(e){return false}
 }
-async function pullState(){
-  try{const r=await fetch(DB+'/state/pub.json');const j=await r.json();if(j&&typeof j==='object'){PUB.stage=String(j.stage||'accueil');PUB.round=String(j.round||'r1')}}catch(e){console.log('state',e);return}
-  if(S.round&&S.round!==PUB.round){ // l'animatrice a tout réinitialisé : nouveau groupe
-    const old=S.name,id=S.id;S=fresh();S.id=id;$('pseudo').value=old;$('prompt').value='';$('res2').classList.add('hidden');shown=null;
+async function getJSON(path){try{const r=await fetch(DB+path+'.json',{cache:'no-store'});return r.ok?await r.json():undefined}catch(e){return undefined}}
+function setAt(root,path,val){
+  const parts=path.split('/').filter(Boolean);
+  if(!parts.length)return val;
+  root=(root&&typeof root==='object')?root:{};
+  let o=root;
+  for(let k=0;k<parts.length-1;k++){if(!o[parts[k]]||typeof o[parts[k]]!=='object')o[parts[k]]={};o=o[parts[k]]}
+  const last=parts[parts.length-1];
+  if(val===null)delete o[last];else o[last]=val;
+  return root;
+}
+let esPub=null,esR=null,pollT=null,curRound=null,streamOK=true;
+function setMode(on,txt){live=on;$('dot').classList.toggle('on',on);$('mode').textContent=txt||(on?(ANIM?'En direct · animation':'En direct'):'Hors ligne')}
+function stream(url,onData){
+  let es;try{es=new EventSource(url)}catch(e){return null}
+  const apply=(ev,patch)=>{try{const d=JSON.parse(ev.data);if(!d)return;
+    if(patch){for(const k in d.data)onData(d.path.replace(/\/$/,'')+'/'+k,d.data[k])}else onData(d.path,d.data)}catch(e){}};
+  es.addEventListener('put',ev=>apply(ev,false));
+  es.addEventListener('patch',ev=>apply(ev,true));
+  es.addEventListener('cancel',()=>{streamOK=false;startPoll()});
+  es.onopen=()=>setMode(true);
+  es.onerror=()=>{if(es.readyState===2){streamOK=false;startPoll()}else setMode(false,'Reconnexion…')};
+  return es;
+}
+function onPub(path,val){
+  const before=JSON.stringify([PUB.i,PUB.round]);
+  PUB=setAt(PUB,path,val);
+  if(!PUB||typeof PUB!=='object')PUB={};
+  if(!PUB.round)PUB.round='r0';if(!PUB.rev)PUB.rev={};if(!PUB.v)PUB.v={};
+  if(PUB.round!==curRound)openRound();
+  if(JSON.stringify([PUB.i,PUB.round])!==before)render();else refresh();
+}
+function openRound(){
+  curRound=PUB.round;R={};
+  if(esR){esR.close();esR=null}
+  if(streamOK&&!pollT)esR=stream(DB+'/r/'+encodeURIComponent(curRound)+'.json',(p,v)=>{R=setAt(R,p,v)||{};refresh()});
+}
+async function pollOnce(){
+  const p=await getJSON('/state/pub');
+  if(p===undefined){setMode(false,'Connexion perdue : nouvel essai…');return}
+  setMode(true,ANIM?'En direct · animation':'En direct');
+  if(p)onPub('/',p);
+  const r=await getJSON('/r/'+encodeURIComponent(PUB.round||'r0'));
+  if(r!==undefined){R=r||{};refresh()}
+}
+function startPoll(){
+  if(pollT)return;
+  if(esPub){esPub.close();esPub=null}if(esR){esR.close();esR=null}
+  pollOnce();pollT=setInterval(pollOnce,3000);
+}
+function connect(){
+  if(!DB){setMode(false,'Mode démo (sans base)');render();return}
+  if(new URLSearchParams(location.search).has('poll')||typeof EventSource==='undefined'){startPoll();return}
+  esPub=stream(DB+'/state/pub.json',onPub);
+  if(!esPub)startPoll();
+}
+
+/* ---------- Écritures des participants ---------- */
+function sendAnswer(s,val){
+  const k=keyOf(s);
+  R=setAt(R,`/ans/${k}/${DEV}`,String(val));refresh();
+  LS.set('a-'+PUB.round+'-'+k,String(val));
+  return req(`/r/${encodeURIComponent(PUB.round)}/ans/${encodeURIComponent(k)}/${DEV}`,'PUT',String(val).slice(0,80));
+}
+function myAnswer(s){const a=answers(s)[DEV];return a!=null?a:LS.get('a-'+PUB.round+'-'+keyOf(s),null)}
+function saveName(n){
+  n=String(n||'').trim().slice(0,24);LS.set('name',n);
+  R=setAt(R,`/n/${DEV}`,n||null);
+  return req(`/r/${encodeURIComponent(PUB.round)}/n/${DEV}`,n?'PUT':'DELETE',n||undefined);
+}
+
+/* ---------- Pilotage (animatrice) ---------- */
+async function writePub(next,silent){
+  if(!ANIM)return false;
+  const k=pw+'|'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const ok=await req('/state','PUT',{k,pub:next});
+  if(ok){onPub('/',JSON.parse(JSON.stringify(next)))}
+  else if(!silent){flash('Écriture refusée : mot de passe incorrect ou connexion perdue.')}
+  return ok;
+}
+function go(i){i=Math.max(0,Math.min(STEPS.length-1,i));if(!DB){PUB.i=i;render();return}writePub({...PUB,i,t:Date.now()})}
+function toggleReveal(){const s=step(),k=keyOf(s);const rev={...PUB.rev,[k]:!PUB.rev[k]};if(!DB){PUB.rev=rev;refresh();return}writePub({...PUB,rev,t:Date.now()})}
+function resetStep(){const s=step();const v={...PUB.v,[s.id]:(PUB.v[s.id]||0)+1};if(!DB){PUB.v=v;render();return}writePub({...PUB,v,t:Date.now()})}
+function resetAll(){const n={i:0,round:'r'+Date.now().toString(36),rev:{},v:{},t:Date.now()};if(!DB){PUB=n;R={};render();return}writePub(n)}
+let flashT;function flash(t){const m=$('fmsg');if(m){m.textContent=t;clearTimeout(flashT);flashT=setTimeout(()=>m.textContent='',5000)}}
+
+/* ---------- QR code ---------- */
+function qrSVG(url){try{const q=qrcode(0,'M');q.addData(url);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){return''}}
+function initQR(){
+  const svg=qrSVG(APP_URL);
+  $('qrminic').innerHTML=svg;$('qrfullc').innerHTML=svg;
+  const short=APP_URL.replace(/^https?:\/\//,'');
+  $('qrminit').textContent=short;$('qrfullt').textContent=short;
+  $('qrmini').onclick=()=>$('qrfull').classList.remove('hidden');
+  $('share').onclick=()=>$('qrfull').classList.remove('hidden');
+  $('qrclose').onclick=()=>$('qrfull').classList.add('hidden');
+}
+
+/* ---------- Affichage ---------- */
+let shownKey=null,mod=null;
+function leftHTML(s){
+  if(s.p)return `<figure class="slide" style="margin:0"><img src="slides/s${String(s.p).padStart(2,'0')}.webp" alt="Diapositive : ${esc(s.nav)}"></figure>`;
+  return `<section class="textslide ${s.small?'small':''}"><span class="stampbig">${s.cat==='Quiz'?'QUIZ':'CLASSIFIÉ'}</span><p class="k">${esc(s.k||'')}</p><h1>${esc(s.h||s.nav).replace(/ ([?!:;])/g,'&nbsp;$1')}</h1>${s.t?`<p class="t">${esc(s.t)}</p>`:''}</section>`;
+}
+function render(){
+  const s=step(),k=keyOf(s)+'|'+PUB.round;
+  if(ANIM)renderNav();
+  renderFoot();
+  shownKey=k;
+  const M=s.mod&&MODS[s.mod.type];
+  $('stage').classList.toggle('solo',!M);
+  $('stage').innerHTML=`<div class="left">${leftHTML(s)}</div>${M?`<aside class="panel" id="panel"></aside>`:''}`;
+  mod=M||null;
+  if(mod){mod.mount($('panel'),s);mod.update&&mod.update($('panel'),s)}
+}
+function refresh(){
+  const s=step(),k=keyOf(s)+'|'+PUB.round;
+  if(k!==shownKey){render();return}
+  if(ANIM)renderFoot();
+  if(mod&&mod.update&&$('panel'))mod.update($('panel'),s);
+}
+function renderNav(){
+  const nav=$('steps');nav.classList.remove('hidden');
+  const cur=PUB.i|0;
+  if(nav.childElementCount!==STEPS.length){
+    nav.innerHTML=STEPS.map((x,k)=>`<button type="button" data-i="${k}" class="c-${x.cat.toLowerCase()}">${k+1}. ${esc(x.nav)}</button>`).join('');
+    nav.onclick=e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)};
   }
-  if(S.round!==PUB.round){S.round=PUB.round;save()}
-  if(PUB.stage==='resultats')await pull();
-  render();
+  [...nav.children].forEach((b,k)=>{b.classList.toggle('cur',k===cur);b.setAttribute('aria-current',k===cur?'step':'false')});
+  const c=nav.children[cur];if(c)c.scrollIntoView({inline:'center',block:'nearest'});
 }
-async function pull(){
-  try{const r=await fetch(DB+'/agents/'+S.round+'.json');const j=(await r.json())||{};
-    others=Object.entries(j).map(([id,x])=>{x=x||{};return{id,name:String(x.name||'?'),total:+x.total||0}})}catch(e){console.log('db read',e)}
-}
-
-/* ---------- Affichage selon l'étape ---------- */
-const VIEWS=['vName','vWait','vProfil','vWarm','vReveal','vFiche','vQuiz','vRes'];
-function view(stage){
-  if(!S.name)return 'vName';
-  if(stage==='profil')return 'vProfil';
-  if(stage==='warmup')return 'vWarm';
-  if(stage==='revelation')return 'vReveal';
-  if(stage.startsWith('f-'))return 'vFiche';
-  if(stage==='quiz')return quizDone()?'vWait':'vQuiz';
-  if(stage==='resultats')return 'vRes';
-  return 'vWait';
-}
-function render(force){
-  const st=PUB.stage,v=view(st),key=st+'|'+v+'|'+(S.name?1:0);
-  $('agentTag').textContent=S.name?'AGENT : '+S.name.toUpperCase():'';
-  if(key===shown&&!force){if(v==='vRes')renderReport();return}
-  shown=key;
-  VIEWS.forEach(x=>$(x).classList.toggle('hidden',x!==v));
-  if(v==='vWait'){
-    const done=st==='quiz';
-    $('waitT').textContent=done?'Quiz terminé':'Inscription validée';
-    $('waitP').textContent=done?`${S.qok} / ${QUIZ.length} bonnes réponses. Les résultats arrivent à l'écran.`:"La mission va commencer : regardez l'écran. Votre téléphone avancera tout seul.";
+function renderFoot(){
+  const f=$('foot'),s=step();
+  if(!ANIM){
+    f.innerHTML=`<span class="refresh">Pas la même diapo qu'à l'écran ? <a href="#" id="rf">Rafraîchissez la page</a></span>`;
+    $('rf').onclick=e=>{e.preventDefault();location.reload()};return;
   }
-  if(v==='vProfil')renderProfiles();
-  if(v==='vWarm')renderWarm();
-  if(v==='vReveal')renderReveal();
-  if(v==='vFiche')$('fiche').innerHTML=ficheHTML(st);
-  if(v==='vQuiz')renderQ();
-  if(v==='vRes')renderReport();
-  window.scrollTo(0,0);
+  const canRev=s.mod&&(s.mod.type==='qcm');
+  const n=Object.keys(answers(s)).length;
+  if(f.dataset.k!==s.id+'|'+revealed(s)+'|'+n+'|'+(PUB.i|0)){
+    f.dataset.k=s.id+'|'+revealed(s)+'|'+n+'|'+(PUB.i|0);
+    f.innerHTML=`<button type="button" class="light" id="prev">◀ Précédent</button><button type="button" id="next">Suivant ▶</button>
+    <span class="pos">${(PUB.i|0)+1} / ${STEPS.length} · ${esc(s.nav)}</span>
+    ${canRev?`<button type="button" class="${revealed(s)?'light':''}" id="rev" style="${revealed(s)?'':'background:var(--ok)'}">${revealed(s)?'Masquer la réponse':'Révéler la réponse'}</button>`:''}
+    <span class="sp"></span><span id="fmsg" class="muted" style="color:var(--yel)"></span>
+    ${s.mod&&s.mod.type!=='info'&&s.mod.type!=='text'&&s.mod.type!=='join'?`<button type="button" class="sec" id="rs" style="border:1px solid #555">Réinitialiser cette étape</button>`:''}
+    <button type="button" class="sec" id="ra" style="border:1px solid #555">↺ Tout réinitialiser</button>
+    <button type="button" class="light" id="fs">Plein écran</button>`;
+    $('prev').onclick=()=>go((PUB.i|0)-1);$('next').onclick=()=>go((PUB.i|0)+1);
+    if($('rev'))$('rev').onclick=toggleReveal;
+    if($('rs'))$('rs').onclick=()=>confirmBtn($('rs'),"Effacer les réponses de cette étape ?",resetStep);
+    $('ra').onclick=()=>confirmBtn($('ra'),"Tout effacer et revenir à l'accueil ?",resetAll);
+    $('fs').onclick=toggleFS;
+  }
 }
-
-/* Inscription */
-$('go0').addEventListener('click',()=>{const v=$('pseudo').value.trim();if(!v){$('pseudo').focus();$('pseudo').placeholder='Choisissez un nom de code';return}S.name=v;save();render(true)});
-$('pseudo').addEventListener('keydown',e=>{if(e.key==='Enter')$('go0').click()});
-
-/* Profil */
-function renderProfiles(){
-  $('profiles').innerHTML=PROFILES.map(p=>`<button class="opt ${p.id==='lost'?'lost':''} ${S.profil===p.id?'sel':''}" data-p="${p.id}" aria-pressed="${S.profil===p.id}"><img src="${p.img}" alt=""><div><strong>${p.t}</strong><span>${p.d}</span></div></button>`).join('');
-  const p=PROFILES.find(x=>x.id===S.profil);
-  $('profileMsg').classList.toggle('hidden',!p);if(p)$('profileMsg').innerHTML=`<strong>Profil enregistré : ${p.t}.</strong><br>${p.m}<br><span class="muted">Regardez l'écran : la suite arrive.</span>`;
+function confirmBtn(btn,q,fn){
+  const span=document.createElement('span');span.className='confirm';
+  span.innerHTML=`${esc(q)} <button type="button" style="min-height:30px;padding:2px 10px">Oui</button><button type="button" class="sec" style="min-height:30px;padding:2px 10px">Non</button>`;
+  btn.replaceWith(span);
+  const [yes,no]=span.querySelectorAll('button');
+  yes.onclick=()=>{fn();$('foot').dataset.k=''};no.onclick=()=>{$('foot').dataset.k='';renderFoot()};
 }
-$('profiles').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.profil=b.dataset.p;save();renderProfiles()});
+function toggleFS(){
+  if(document.fullscreenElement){document.exitFullscreen()}else{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}
+}
+document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('proj',!!document.fullscreenElement));
+document.addEventListener('keydown',e=>{
+  if(!ANIM||!pw)return;
+  if(/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go((PUB.i|0)+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go((PUB.i|0)-1)}
+  else if(e.key==='r'||e.key==='R'){if(step().mod&&step().mod.type==='qcm')toggleReveal()}
+  else if(e.key==='q'||e.key==='Q'){$('qrfull').classList.toggle('hidden')}
+  else if(e.key==='Escape'){$('qrfull').classList.add('hidden')}
+});
 
-/* Warm-up */
-const MAXT=3;
+/* ---------- Activités ---------- */
+function countBy(obj){const c={};for(const k in obj){const v=obj[k];c[v]=(c[v]||0)+1}return c}
+function barsHTML(items,total){
+  return `<div class="bars">${items.map(it=>`<div class="bar ${it.good?'good':''} ${it.mine?'mine':''}"><span class="lab">${it.lab}</span><span class="n">${it.n}</span><span class="track"><i style="width:${total?Math.round(it.n/total*100):0}%"></i></span></div>`).join('')}</div>`;
+}
 function analyse(txt){
   const n=norm(txt),hit=new Set();let pts=0;
   CRIT.forEach(c=>{if(c.re.test(n)){hit.add(c.id);pts+=c.pts}});
@@ -372,95 +438,171 @@ function analyse(txt){
   const cats=new Set(CRIT.filter(c=>hit.has(c.id)).map(c=>c.cat));
   return{pts:Math.min(100,pts),hit,kw,cats};
 }
-function renderChips(){
-  const a=analyse($('prompt').value);
-  $('chips').innerHTML=CATS.map(([k,l])=>`<span class="chip ${a.cats.has(k)?'on':''}">${l}</span>`).join('')+`<span class="muted" style="align-self:center">${a.cats.size} / 5 éléments</span>`;
+const warmStep=()=>STEPS.find(x=>x.mod&&x.mod.type==='warmup');
+const warmData=()=>(R.w&&R.w[keyOf(warmStep())])||{};
+const nameOf=d=>(R.n&&R.n[d])||null;
+function scores(){
+  const tot={},W=warmData();
+  for(const d in W)tot[d]={w:Math.round(+W[d].best||0),q:0};
+  STEPS.forEach(s=>{if(!s.mod||s.mod.type!=='qcm')return;const q=QUIZ[s.mod.qi],A=answers(s);
+    for(const d in A){tot[d]=tot[d]||{w:0,q:0};if(+A[d]===q.c)tot[d].q+=100/QUIZ.length}});
+  return Object.entries(tot).map(([d,o])=>({d,name:nameOf(d),w:o.w,q:Math.round(o.q),t:o.w+Math.round(o.q)})).sort((a,b)=>b.t-a.t);
 }
-function renderWarm(){
-  if(!$('prompt').value)$('prompt').value=S.lastPrompt||'';
-  renderChips();
-  const left=MAXT-S.tries;
-  $('tries').textContent=S.tries? (left>0?`Essai ${S.tries}/${MAXT} · meilleur score : ${S.best}/100. Améliorez votre prompt !`:`3 essais utilisés · meilleur score retenu : ${S.best}/100.`):`Vous avez ${MAXT} essais. Seul le meilleur compte.`;
-  $('sub2').disabled=left<=0;
-  if(S.tries&&$('res2').classList.contains('hidden')&&S.lastPrompt)showResult(analyse(S.lastPrompt),false);
-}
-function showResult(a,anim){
-  const missing=CRIT.filter(c=>!a.hit.has(c.id)).sort((x,y)=>y.pts-x.pts);
-  const seen=new Set(),tips=[];
-  for(const c of missing){if(seen.has(c.cat))continue;seen.add(c.cat);tips.push(c.tip);if(tips.length>=3)break}
-  const verdict=a.pts>=85?"Cible identifiée. Prompt d'agent d'élite.":a.pts>=60?"Très bonne piste : quelques détails manquent encore.":a.pts>=35?"La cible se dessine, mais l'IA manquerait d'informations.":"Description trop vague : l'IA inventerait tout le reste.";
-  $('res2').classList.remove('hidden');
-  $('res2').innerHTML=`<div class="score"><b>${a.pts}</b><span>/ 100</span></div><div class="meter"><i style="width:${anim?0:a.pts}%"></i></div><p style="margin:0 0 6px;font-weight:800">${verdict}</p>
-  <div class="kw">${a.kw.map(([l,on])=>`<span class="${on?'on':''}">${on?'✔':'?'} mot-clé : ${on?l:'•••'}</span>`).join('')}</div>
-  ${tips.length&&a.pts<100?`<p style="margin:12px 0 4px;font-weight:800">Conseils de l'instructeur</p><ul class="tips">${tips.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
-  <p class="muted" style="margin-top:10px">Règle d'or : <b>qui</b> + <b>quoi</b> + <b>détails</b> (couleurs, matières) + <b>où</b> + <b>style</b>. Plus c'est précis, moins l'IA invente.</p>`;
-  if(anim)requestAnimationFrame(()=>requestAnimationFrame(()=>{const m=$('res2').querySelector('.meter i');if(m)m.style.width=a.pts+'%'}));
-}
-$('prompt').addEventListener('input',renderChips);
-$('sub2').addEventListener('click',()=>{
-  const txt=$('prompt').value.trim();
-  if(txt.length<3){$('prompt').focus();return}
-  if(S.tries>=MAXT)return;
-  const a=analyse(txt);S.tries++;S.lastPrompt=txt;
-  if(a.pts>=S.best){S.best=a.pts;S.bestPrompt=txt}
-  save();showResult(a,true);renderWarm();
-});
+const MAXT=3;
+const MODS={
+ join:{
+  mount(el){el.innerHTML=`<p class="kick">Rejoignez la mission</p><h2>Scannez le QR code</h2><div class="qrbox" style="width:100%;max-width:340px">${qrSVG(APP_URL)}</div><p class="tw" style="margin:10px 0 0;word-break:break-all">${esc(APP_URL.replace(/^https?:\/\//,''))}</p><p class="muted" style="margin-top:10px">Gardez cette page ouverte : elle suit la présentation en direct. Aucun compte n'est nécessaire.</p>`}
+ },
+ text:{mount(el,s){el.innerHTML=s.mod.html}},
+ info:{mount(el,s){const f=fiche(s.mod.f);el.innerHTML=f?`<p class="cat cat-${f.cat.toLowerCase()}">${f.cat}</p>${f.html}`:''}},
+ cloud:{
+  mount(el,s){
+   el.innerHTML=`<p class="kick">Nuage de mots en direct</p><h2>${esc(s.mod.q)}</h2><div class="cloud" id="cl"></div><p class="muted" id="clc"></p>
+   <form class="row" id="clf"><input id="clin" maxlength="40" placeholder="Un mot ou deux…" aria-label="Votre réponse" autocomplete="off"><button type="submit" id="clb">Envoyer ➤</button></form><p class="msg" id="clm"></p>`;
+   const inp=$('clin'),mine=myAnswer(s);if(mine)$('clm').textContent='Votre réponse : « '+mine+' ». Vous pouvez la modifier.';
+   $('clf').onsubmit=async e=>{e.preventDefault();const v=inp.value.trim().replace(/\s+/g,' ');if(!v)return;
+     $('clb').disabled=true;const ok=await sendAnswer(s,v.slice(0,40));$('clb').disabled=false;
+     $('clm').className='msg'+(ok||!DB?' ok':'');$('clm').textContent=ok||!DB?'Merci ! Votre réponse : « '+v+' ». Vous pouvez la modifier.':"L'envoi n'a pas abouti. Vérifiez la connexion et réessayez.";
+     if(ok||!DB)inp.value=''};
+  },
+  update(el,s){
+   const A=answers(s),groups={};
+   for(const d in A){const raw=String(A[d]).trim();const k=norm(raw).replace(/[^a-z0-9 ]/g,'').trim();if(!k)continue;(groups[k]=groups[k]||{t:raw,n:0}).n++}
+   const list=Object.values(groups).sort((a,b)=>b.n-a.n).slice(0,60);
+   const max=Math.max(1,...list.map(g=>g.n)),nb=Object.keys(A).length;
+   const shuffled=list.map((g,i)=>({g,i,o:(i*7919)%list.length})).sort((a,b)=>a.o-b.o);
+   $('cl').innerHTML=list.length?shuffled.map(({g,i})=>`<span class="c${i%4}" style="font-size:${Math.round(18+ (g.n/max)*46)}px" title="${g.n} fois">${esc(g.t)}${g.n>1?`<sup>${g.n}</sup>`:''}</span>`).join(''):'<span class="empty">En attente des premières réponses…</span>';
+   $('clc').textContent=nb?`${nb} réponse${nb>1?'s':''} · ${list.length} mot${list.length>1?'s':''} différent${list.length>1?'s':''}`:'';
+  }
+ },
+ profil:{
+  mount(el,s){
+   el.innerHTML=`<p class="kick">Vote en direct</p><h2>Votre profil d'agent</h2><div id="pv"></div><div class="profbars" id="pb"></div><p class="muted" id="pc"></p>`;
+   const pv=$('pv');
+   pv.onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;sendAnswer(s,b.dataset.p);this.update(el,s,true)};
+  },
+  update(el,s,force){
+   const A=answers(s),mine=myAnswer(s),c=countBy(A),nb=Object.keys(A).length;
+   if(!ANIM&&(force||$('pv').dataset.m!==String(mine))){
+     $('pv').dataset.m=String(mine);
+     const me=PROFILES.find(p=>p.id===mine);
+     $('pv').innerHTML=`<div class="profiles">${PROFILES.map(p=>`<button type="button" class="opt ${p.id===mine?'sel':''}" data-p="${p.id}" aria-pressed="${p.id===mine}"><img src="${p.img}" alt=""><div><strong>${esc(p.t)}</strong><span>${esc(p.d)}</span></div></button>`).join('')}</div>
+     ${me?`<div class="ex" style="margin:10px 0 14px"><b>Profil « ${esc(me.t)} »</b> : ${esc(me.m)}</div>`:'<p class="muted" style="margin-top:8px">Touchez une carte pour voter.</p>'}`;
+   }
+   $('pb').innerHTML=`<p class="kick" style="margin-top:6px">La salle</p>`+barsHTML(PROFILES.map(p=>({lab:`<img src="${p.img}" alt="">${esc(p.t)}`,n:c[p.id]||0,mine:!ANIM&&p.id===mine})),nb);
+   $('pc').textContent=nb?`${nb} vote${nb>1?'s':''}`:'En attente des votes…';
+  }
+ },
+ warmup:{
+  mount(el,s){
+   if(ANIM){el.innerHTML=`<p class="kick">Mission warm-up · en direct</p><h2>Retrouvez le prompt de l'image</h2><div class="stats"><div><b id="wn">0</b>prompts envoyés</div><div><b id="wa">–</b>score moyen</div><div><b id="wb">–</b>meilleur score</div></div><p class="kick">Les meilleurs agents</p><ol class="rank" id="wr"></ol>`;return}
+   const st=LS.get('w-'+PUB.round+'-'+keyOf(s),{tries:0,best:0,last:''});
+   el.innerHTML=`<p class="kick">Mission warm-up</p><h2>Écrivez le prompt qui a produit cette image</h2>
+   <div class="mystery"><img src="img/buste.jpg" alt="Image mystère : un buste sur fond noir"></div>
+   <label for="wname" style="font-weight:600;font-size:14px">Nom de code <span class="muted">(facultatif, pour le podium)</span></label>
+   <input id="wname" maxlength="24" placeholder="Agent…" value="${esc(myName())}" autocomplete="off">
+   <label for="wp" style="font-weight:600;font-size:14px;display:block;margin-top:10px">Votre prompt</label>
+   <textarea id="wp" placeholder="Décrivez : qui, quoi, détails, où, style…">${esc(st.last)}</textarea>
+   <div class="chips" id="wc"></div>
+   <button type="button" id="wgo" style="width:100%">Envoyer mon prompt</button>
+   <p class="muted" id="wt" style="margin-top:6px"></p><div id="wres"></div>`;
+   const upd=()=>{const a=analyse($('wp').value);$('wc').innerHTML=CATS.map(([k,l])=>`<span class="chip ${a.cats.has(k)?'on':''}">${l}</span>`).join('')+`<span class="muted" style="align-self:center">${a.cats.size} / 5</span>`};
+   const tries=()=>{const left=MAXT-st.tries;$('wt').textContent=st.tries?(left>0?`Essai ${st.tries}/${MAXT} · meilleur score : ${st.best}/100. Améliorez votre prompt !`:`3 essais utilisés · meilleur score retenu : ${st.best}/100.`):`Vous avez ${MAXT} essais. Seul le meilleur compte.`;$('wgo').disabled=left<=0};
+   $('wp').oninput=upd;upd();tries();
+   if(st.last)this.result(analyse(st.last),false);
+   $('wname').onchange=()=>saveName($('wname').value);
+   $('wgo').onclick=async()=>{
+     const txt=$('wp').value.trim();if(txt.length<3){$('wp').focus();return}
+     if(st.tries>=MAXT)return;
+     const a=analyse(txt);st.tries++;st.last=txt;if(a.pts>=st.best){st.best=a.pts;st.bestPrompt=txt}
+     LS.set('w-'+PUB.round+'-'+keyOf(s),st);tries();this.result(a,true);
+     if($('wname').value.trim()!==myName())saveName($('wname').value);
+     const rec={best:st.best,prompt:String(st.bestPrompt||txt).slice(0,600),tries:st.tries};
+     R=setAt(R,`/w/${keyOf(s)}/${DEV}`,rec);
+     const ok=await req(`/r/${encodeURIComponent(PUB.round)}/w/${encodeURIComponent(keyOf(s))}/${DEV}`,'PUT',rec);
+     if(!ok&&DB)$('wt').textContent+=" (Envoi au classement impossible : vérifiez la connexion.)";
+   };
+  },
+  result(a,anim){
+   const missing=CRIT.filter(c=>!a.hit.has(c.id)).sort((x,y)=>y.pts-x.pts),seen=new Set(),tips=[];
+   for(const c of missing){if(seen.has(c.cat))continue;seen.add(c.cat);tips.push(c.tip);if(tips.length>=3)break}
+   const verdict=a.pts>=85?"Cible identifiée. Prompt d'agent d'élite.":a.pts>=60?"Très bonne piste : quelques détails manquent encore.":a.pts>=35?"La cible se dessine, mais l'IA manquerait d'informations.":"Description trop vague : l'IA inventerait tout le reste.";
+   $('wres').innerHTML=`<div class="score" style="margin-top:10px"><b>${a.pts}</b><span>/ 100</span></div><div class="meter"><i style="width:${anim?0:a.pts}%"></i></div><p style="font-weight:800">${verdict}</p>
+   <div class="kw">${a.kw.map(([l,on])=>`<span class="${on?'on':''}">${on?'✔':'?'} mot-clé : ${on?l:'•••'}</span>`).join('')}</div>
+   ${tips.length&&a.pts<100?`<p style="margin:10px 0 4px;font-weight:800">Conseils de l'instructeur</p><ul class="tips">${tips.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}`;
+   if(anim)requestAnimationFrame(()=>requestAnimationFrame(()=>{const m=$('wres').querySelector('.meter i');if(m)m.style.width=a.pts+'%'}));
+  },
+  update(el,s){
+   if(!ANIM)return;
+   const W=warmData(),L=Object.entries(W).map(([d,o])=>({d,b:+o.best||0})).sort((a,b)=>b.b-a.b);
+   $('wn').textContent=L.length;$('wa').textContent=L.length?Math.round(L.reduce((t,x)=>t+x.b,0)/L.length):'–';$('wb').textContent=L.length?L[0].b:'–';
+   $('wr').innerHTML=L.slice(0,8).map(x=>`<li>${esc(nameOf(x.d)||'Agent anonyme')} · <b>${x.b}</b>/100</li>`).join('')||'<li class="muted" style="list-style:none;margin-left:-26px">En attente des premiers prompts…</li>';
+  }
+ },
+ reveal:{
+  mount(el,s){
+   const ws=warmStep(),st=LS.get('w-'+PUB.round+'-'+keyOf(ws),null),mine=st&&(st.bestPrompt||st.last),a=mine?analyse(mine):null;
+   el.innerHTML=`<p class="kick">Prompt d'origine · déclassifié</p><h2>La révélation</h2>
+   <div class="orig">${ORIG.map(x=>typeof x==='string'?esc(x):`<span class="${a?(a.hit.has(x[1])?'hit':'miss'):'kwd'}">${esc(x[0])}</span>`).join('')}</div>
+   ${a?`<p class="muted" style="margin-top:6px"><span style="background:var(--ok);color:#fff;padding:0 4px;border-radius:3px">vert</span> : trouvé par vous · <span style="background:var(--yel);padding:0 4px;border-radius:3px">jaune</span> : oublié. Votre meilleur score : <b>${st.best}/100</b></p>`:''}
+   <p style="margin:12px 0 6px"><b>À retenir :</b> les 3 mots-clés sont <b>buste</b>, <b>phrygien</b> et <b>République</b>. Une IA ne « voit » pas ce que vous avez en tête : elle complète tout ce que vous ne précisez pas.</p>
+   <p class="kick" style="margin-top:12px">Le mur des meilleurs prompts</p><ul class="wall" id="rw"></ul>`;
+  },
+  update(el,s){
+   const W=warmData(),L=Object.entries(W).map(([d,o])=>({d,b:+o.best||0,p:o.prompt||''})).sort((a,b)=>b.b-a.b).slice(0,5);
+   $('rw').innerHTML=L.map(x=>`<li><b>${x.b}/100</b>${esc(nameOf(x.d)||'Agent anonyme')}<em>« ${esc(x.p)} »</em></li>`).join('')||'<li class="muted">Aucun prompt envoyé.</li>';
+  }
+ },
+ qcm:{
+  mount(el,s){el.innerHTML=`<p class="kick">Question ${s.mod.qi+1} / ${QUIZ.length}</p><div id="qa"></div><div id="qr"></div><p class="muted" id="qn"></p>`;
+   $('qa').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||revealed(s)||ANIM)return;sendAnswer(s,b.dataset.i);this.update(el,s)};
+  },
+  update(el,s){
+   const q=QUIZ[s.mod.qi],A=answers(s),mine=myAnswer(s),rev=revealed(s),c=countBy(A),nb=Object.keys(A).length;
+   const sig=[rev,mine,nb].join('|');if(el.dataset.sig===sig)return;el.dataset.sig=sig;
+   if(!rev){
+     $('qa').innerHTML=ANIM?`<p style="font-size:20px;font-weight:600">${esc(q.q)}</p><ol style="padding-left:22px">${q.a.map(t=>`<li style="margin-bottom:6px">${esc(t)}</li>`).join('')}</ol>`
+      :`<div class="answers">${q.a.map((t,i)=>`<button type="button" data-i="${i}" class="${String(i)===String(mine)?'sel':''}" aria-pressed="${String(i)===String(mine)}">${esc(t)}</button>`).join('')}</div>${mine!=null?'<p class="msg ok">Réponse enregistrée. Vous pouvez encore changer d\'avis.</p>':''}`;
+     $('qr').innerHTML='';
+   }else{
+     $('qa').innerHTML=barsHTML(q.a.map((t,i)=>({lab:esc(t),n:c[i]||0,good:i===q.c,mine:!ANIM&&String(i)===String(mine)})),nb);
+     const ok=String(mine)===String(q.c);
+     $('qr').innerHTML=`<div class="expl ${!ANIM&&mine!=null&&!ok?'bad':''}">${!ANIM&&mine!=null?`<strong>${ok?'Exact !':'Pas tout à fait.'}</strong> `:''}${esc(q.e)}<br><a href="${q.src||SRC_CADRE}" target="_blank" rel="noopener">Source</a></div>`;
+   }
+   $('qn').textContent=`${nb} réponse${nb>1?'s':''}${rev?'':' · la bonne réponse sera révélée à l\'écran'}`;
+  }
+ },
+ podium:{
+  mount(el,s){
+   el.innerHTML=`<p class="kick">Classement en direct</p><h2>Podium</h2><div id="pd"></div>${ANIM?'':`<div id="me" style="margin-top:12px"></div>
+   <label for="pname" style="font-weight:600;font-size:14px;display:block;margin-top:10px">Votre nom de code</label>
+   <form class="row" id="pf"><input id="pname" maxlength="24" placeholder="Agent…" value="${esc(myName())}" autocomplete="off"><button type="submit">OK</button></form><p class="msg" id="pm"></p>`}`;
+   if(!ANIM)$('pf').onsubmit=async e=>{e.preventDefault();const ok=await saveName($('pname').value);$('pm').className='msg ok';$('pm').textContent=ok||!DB?'Nom de code enregistré.':'Envoi impossible : vérifiez la connexion.';this.update(el,s)};
+  },
+  update(el,s){
+   const L=scores(),top=L.slice(0,3),nm=x=>esc(x.name||'Agent anonyme');
+   $('pd').innerHTML=L.length?`<div class="podium">${[1,0,2].map(k=>top[k]?`<div class="p${k+1}"><b>${k+1}</b><span>${nm(top[k])}</span><small>${top[k].t} pts</small></div>`:'<span></span>').join('')}</div>
+     <ol class="rank" start="4">${L.slice(3,10).map(x=>`<li class="${x.d===DEV?'me':''}">${nm(x)} · ${x.t} pts</li>`).join('')}</ol><p class="muted">${L.length} agent${L.length>1?'s':''} classé${L.length>1?'s':''}</p>`:'<p class="muted">Aucun score pour le moment.</p>';
+   if(!ANIM&&$('me')){const k=L.findIndex(x=>x.d===DEV);$('me').innerHTML=k>=0?`<div class="ex"><b>Votre rapport :</b> ${L[k].t} / 200 · ${k+1}<sup>e</sup> sur ${L.length}<br><span class="muted">Warm-up ${L[k].w}/100 · quiz ${L[k].q}/100</span></div>`:''}
+  }
+ }
+};
 
-/* Révélation */
-function renderReveal(){
-  const mine=S.bestPrompt||S.lastPrompt,a=analyse(mine);
-  $('revealBox').innerHTML=`${mine?`<div class="card"><p style="margin:0 0 4px"><b>Votre meilleur prompt : ${S.best}/100</b></p><p style="margin:0;font-style:italic">« ${esc(mine)} »</p></div>`:''}
-  <div class="reveal"><p class="tw" style="margin:0 0 8px;color:var(--yel)">PROMPT D'ORIGINE · DÉCLASSIFIÉ</p>${ORIG.map(s=>typeof s==='string'?s:`<span class="${a.hit.has(s[1])?'hit':'miss'}">${s[0]}</span>`).join('')}
-  <p class="muted" style="color:#bbb;margin:10px 0 0"><span class="hit">vert</span> : trouvé par vous · <span class="miss">jaune</span> : à ne pas oublier la prochaine fois.</p></div>
-  <div class="card" style="margin-top:12px"><strong>À retenir</strong><p style="margin:6px 0 0">Les 3 mots-clés de la mission : <b>buste</b>, <b>phrygien</b>, <b>République</b>. Une IA ne « voit » pas ce que vous avez en tête : elle complète tout ce que vous ne précisez pas.</p></div>`;
+/* ---------- Démarrage ---------- */
+initQR();
+if(ANIM){
+  pw=sessionStorage.getItem('opia-pw')||'';
+  if(!pw&&DB){$('login').classList.remove('hidden');setTimeout(()=>$('pw').focus(),50)}
+  $('loginf').onsubmit=async e=>{
+    e.preventDefault();pw=$('pw').value.trim();$('loginmsg').textContent='Vérification…';
+    const cur=await getJSON('/state/pub');
+    const base=cur&&cur.round?{...cur}:{i:0,round:'r'+Date.now().toString(36),rev:{},v:{}};
+    const ok=await writePub({rev:{},v:{},...base,t:Date.now()},true);
+    if(ok){sessionStorage.setItem('opia-pw',pw);$('login').classList.add('hidden')}
+    else{pw='';$('loginmsg').textContent='Mot de passe incorrect (ou connexion impossible).'}
+  };
 }
-
-/* Quiz (chacun avance à son rythme une fois le quiz ouvert par l'animatrice) */
-function renderQ(){
-  if(quizDone()){render(true);return}
-  const q=QUIZ[S.qi],ans=S.qans[S.qi];
-  $('qcount').textContent=`Question ${S.qi+1} / ${QUIZ.length} · ${quizScore()} pts`;
-  $('qbox').innerHTML=`<h3>${q.q}</h3><div class="answers">${q.a.map((t,i)=>`<button data-i="${i}" ${ans!=null?'disabled':''} class="${ans!=null?(i===q.c?'good':i===ans?'bad':''):''}">${t}</button>`).join('')}</div>
-  ${ans!=null?`<div class="expl"><strong>${ans===q.c?'Exact !':'Pas tout à fait.'}</strong> ${q.e}<br><a href="${q.src||SRC_CADRE}" target="_blank" rel="noopener">Source</a></div><div class="row"><button id="qnext">${S.qi+1<QUIZ.length?'Question suivante':'Terminer le quiz'}</button></div>`:''}`;
-}
-$('qbox').addEventListener('click',e=>{
-  if(e.target.id==='qnext'){S.qi++;save();renderQ();window.scrollTo(0,0);return}
-  const b=e.target.closest('[data-i]');if(!b||S.qans[S.qi]!=null)return;
-  const i=+b.dataset.i;S.qans[S.qi]=i;if(i===QUIZ[S.qi].c)S.qok++;save();renderQ();
-});
-
-/* Résultats */
-const KIT=[['Fiche CRAFT','Contexte, Rôle, Action, Format, Ton : 5 codes pour un bon prompt.',''],
- ["Cadre d'usage de l'IA en éducation",'Le texte officiel du ministère.','https://www.education.gouv.fr/cadre-ia'],
- ['NotebookLM','Synthétiser une circulaire, en faire une infographie (documents publiables uniquement).','https://notebooklm.google.com'],
- ['Assistant Transcripts','Transcrire une réunion et préparer le compte rendu.','https://transcripts.numerique.gouv.fr'],
- ['Ressources de la formation','Tutoriels, prompts CRAFT, rappels RGPD.','https://edurl.fr/padressources'],
- ["Votre mission d'ici vendredi","Tester 1 usage de l'IA dans votre établissement… dans le respect du cadre.",'']];
-function renderReport(){
-  $('total').textContent=total();
-  const p=PROFILES.find(x=>x.id===S.profil);
-  $('detail').textContent=`Mission prompt : ${S.best}/100 · Quiz : ${quizScore()}/100 (${S.qok}/${QUIZ.length} bonnes réponses)${p?' · Profil : '+p.t:''}`;
-  const l=others.slice();if(!l.some(x=>x.id===S.id))l.push({id:S.id,name:S.name,total:total()});
-  l.sort((a,b)=>b.total-a.total);const me=l.findIndex(x=>x.id===S.id);
-  $('myRank').textContent=db?`Votre rang : ${me+1}${me===0?'er':'e'} sur ${l.length} agents.`:'';
-  $('rank4').innerHTML=l.slice(0,10).map((x,i)=>`<li class="${x.id===S.id?'me':''}"><em>${i+1}</em><span>${esc(x.name)}</span><b>${x.total|0}</b></li>`).join('');
-  $('kit').innerHTML=KIT.map(([t,d,u])=>u?`<a href="${u}" target="_blank" rel="noopener"><strong>${t} ↗</strong><span>${d}</span></a>`:`<div><strong>${t}</strong><span>${d}</span></div>`).join('');
-}
-
-/* QR de partage, rafraîchir */
-const APP_URL=location.origin+location.pathname.replace(/index\.html$/,'');
-$('qrBtn').addEventListener('click',()=>{const el=$('qrBig');if(window.qrcode&&!el.firstChild){const q=qrcode(0,'M');q.addData(APP_URL);q.make();el.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}$('qrTxt').textContent=APP_URL.replace(/^https?:\/\//,'');$('qrModal').classList.remove('hidden')});
-$('qrClose').addEventListener('click',()=>$('qrModal').classList.add('hidden'));
-$('reload').addEventListener('click',()=>location.reload());
-
-/* Démarrage */
-$('pseudo').value=S.name||'';
-if(db){render(true);pullState();setInterval(pullState,2500)}
-else{ // sans base configurée : le joueur avance seul
-  $('localNav').classList.remove('hidden');let i=0;PUB.stage=SEQ[0].id;render(true);
-  $('localNext').addEventListener('click',()=>{i=Math.min(SEQ.length-1,i+1);PUB.stage=SEQ[i].id;render(true)});
-}
-}
+render();connect();
 </script>
 </body>
 </html>
