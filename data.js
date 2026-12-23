@@ -118,7 +118,6 @@ const STEPS=[
  {id:'profil',cat:'Mission',nav:'Profil IA',k:'Icebreaker',h:'Quel agent IA êtes-vous ?',t:"Choisissez la carte qui vous ressemble le plus. Les résultats de la salle s'affichent en direct.",mod:{type:'profil'}},
  {id:'warmup',cat:'Mission',nav:'Warm-up : le prompt',p:3,mod:{type:'warmup'}},
  {id:'revelation',cat:'Mission',nav:'Révélation',p:3,mod:{type:'reveal'}},
- {id:'vitta',cat:'Outil',nav:'Vittascience',p:4,mod:{type:'info',f:'vittascience'}},
  {id:'m1',cat:'Usage',nav:'Mission 1',p:6},
  {id:'circulaire',cat:'Usage',nav:'Circulaire → infographie',p:7,mod:{type:'info',f:'circulaire'}},
  {id:'notebooklm',cat:'Outil',nav:'NotebookLM',k:'Outil · Mission 1',h:'NotebookLM',t:"L'assistant de recherche de Google : il travaille uniquement à partir des documents que vous lui donnez.",mod:{type:'info',f:'notebooklm'}},
